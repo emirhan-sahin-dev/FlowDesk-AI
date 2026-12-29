@@ -161,7 +161,13 @@
           "from": "customer"
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "tk1",
+          "title": "Depodan sevkiyat durumunu teyit et",
+          "done": false
+        }
+      ],
       "order": {
         "id": "NS-4821",
         "product": "Luna masa lambası",
@@ -175,7 +181,7 @@
         "sources": [
           "d1"
         ],
-        "handoff": false,
+        "handoff": true,
         "model": "local"
       }
     },
@@ -206,7 +212,7 @@
         "sources": [
           "d4"
         ],
-        "handoff": false,
+        "handoff": true,
         "model": "local"
       }
     },
@@ -297,7 +303,7 @@
         "sources": [
           "d6"
         ],
-        "handoff": false,
+        "handoff": true,
         "model": "local"
       }
     },

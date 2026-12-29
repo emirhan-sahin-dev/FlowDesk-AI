@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5fc">
+<meta name="robots" content="noindex, nofollow">
+<title>Müşteri desteği · FlowDesk AI</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--ink:#192134;--purple:#6949e6;--grey:#606982;--line:#e3e5ee}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;padding:24px 14px;display:grid;place-items:center;background:
+radial-gradient(ellipse at 25% 25%,#ede9ff 0%,transparent 48%),radial-gradient(ellipse at 74% 78%,#e5edff 0%,transparent 40%),#f8f8fd;
+font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+main{width:min(100%,550px);min-width:0}
+header,.row,.identity,button,.badge,footer,.topics{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;padding:19px 24px;border-bottom:1px solid var(--line)}
+.identity{gap:11px;min-width:0}
+.identity div{min-width:0}
+.identity b{display:block;font-size:16px;line-height:1.3;letter-spacing:-.4px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.identity svg,button svg{flex:none}
+.panel{background:white;border:1px solid #e2e3ef;border-radius:24px;box-shadow:0 18px 46px #38337710,0 2px 6px #48386f06;overflow:hidden}
+.badge{font-size:12px;color:var(--grey);gap:6px;margin-top:3px}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--purple)}
+.badge.live:before{background:#0caa78;box-shadow:0 0 0 3px #e7f8f3}
+.eyebrow{padding:5px 10px;background:#f2efff;color:#5636cb;font-size:12px;font-weight:600;border-radius:8px}
+.intro{padding:27px 28px 18px;position:relative}
+.intro h1{font-size:27px;line-height:1.14;letter-spacing:-.8px;max-width:78%;margin:0 0 9px}
+.intro p{margin:0;color:var(--grey);max-width:74%;font-size:14px}
+.art{position:absolute;width:109px;right:23px;top:21px;pointer-events:none}
+form{margin:0}
+#start{padding:0 28px 26px;display:grid;gap:16px}
+.row{align-items:flex-start;gap:12px}
+label{font-size:13px;font-weight:600;display:block;width:100%;min-width:0}
+input,textarea,button{font:inherit;color:inherit}
+input,textarea{margin-top:6px;display:block;width:100%;border:1px solid #dce0ed;background:#fff;padding:12px 13px;border-radius:11px;font-size:14px;font-weight:400;transition:border-color .15s,box-shadow .15s;resize:vertical}
+input::placeholder,textarea::placeholder{color:#868fa5;opacity:1}
+input:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px #ece6ff;border-color:#8f78eb}
+textarea{min-height:84px;max-height:200px}
+button{justify-content:center;gap:9px;border:0;background:var(--purple);border-radius:11px;padding:13px 18px;color:#fff;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .16s}
+button:hover{background:#5634d4}
+button:focus-visible{outline:3px solid #ac9afa;outline-offset:2px}
+button:disabled{opacity:.65;cursor:wait}
+.topics{gap:6px;flex-wrap:wrap;margin-top:9px}
+.topics button,#exit{background:#f6f6fc;border:1px solid var(--line);font-size:12px;color:#515b76;border-radius:18px;padding:5px 10px;font-weight:500}
+.topics button:hover,.topics button.selected,#exit:hover{background:#f0ecff;color:#5e40d9;border-color:#cfc6f9}
+.notice,.error,#loading{margin:0;font-size:12px;text-align:center;color:var(--grey)}
+#loading{padding:48px 20px}
+.error{color:#aa3535;background:#fff1ee;padding:10px 20px}
+footer{justify-content:center;gap:6px;font-size:12px;color:#59617d;margin-top:18px}
+footer span{opacity:.82}
+#thread{display:flex;flex-direction:column;height:min(595px,calc(100dvh - 190px));min-height:350px}
+#subject{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:15px 24px 4px}
+#status{font-size:12px;color:var(--grey);padding:0 24px 13px;border-bottom:1px solid var(--line)}
+#messages{flex:1;overflow:auto;padding:18px 20px;background:linear-gradient(#fbfaff,#f8f9fd);scrollbar-width:thin}
+#messages article{display:grid;justify-items:start;margin:0 0 14px}
+#messages article.mine{justify-items:end}
+article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-width:85%;padding:11px 14px;background:#fff;border:1px solid #e8e8f1;border-radius:16px 16px 16px 3px}
+article.mine p{background:var(--purple);color:white;border-color:var(--purple);border-radius:16px 16px 3px}
+article small{margin-top:5px;font-size:11px;color:var(--grey)}
+#reply{border-top:1px solid var(--line);padding:16px;display:flex;align-items:center;gap:10px}
+#reply textarea{margin:0;resize:none;min-height:46px;max-height:90px;flex:1;width:0}
+#reply button{width:45px;height:45px}
+dialog{margin:auto;border:1px solid var(--line);background:white;box-shadow:0 8px 42px #1b144522;border-radius:20px;padding:25px;width:min(365px,90%);color:inherit}
+dialog::backdrop{background:#19183950}
+dialog strong{font-size:18px}
+dialog p{color:var(--grey);margin:12px 0 20px}
+dialog form{display:flex;gap:8px}
+dialog button:first-child{background:#f0f1f9;color:#464f6c}
+@media(max-width:560px){
+body{padding:12px 10px} .panel{border-radius:19px}
+header{padding:14px 16px}.intro{padding:20px 17px 16px}
+.intro h1{font-size:24px}.intro p{font-size:13px}
+.art{width:76px;right:10px;top:21px}
+#start{padding:0 17px 18px;gap:12px}
+.row{display:grid;grid-template-columns:100%;width:100%;gap:12px}
+input,textarea{font-size:16px;padding:10px}
+footer{margin-top:12px}.topics{gap:5px}.topics button{font-size:11px;padding:5px 8px}
+#thread{height:calc(100dvh - 126px)}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="panel" aria-label="Müşteri destek penceresi">
+<header>
+<div class="identity">
+<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><defs><linearGradient id="a" x2=".8" y2="1"><stop stop-color="#9172ff"/><stop offset="1" stop-color="#5940d8"/></linearGradient></defs><rect width="40" height="40" rx="13" fill="url(#a)"/><path d="M13 21v-2a7 7 0 0 1 14 0v5q0 4-5 4h-1M13 19h2v6h-2q-2 0-2-2v-2q0-2 2-2ZM27 19h-2v6h2q2 0 2-2v-2q0-2-2-2Z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><b id="company">Müşteri desteği</b><span id="link" class="badge">Destek merkezi</span></div>
+</div>
+<span id="demo" class="eyebrow" hidden>Demo</span>
+<button type="button" id="exit" hidden>Oturumu bitir</button>
+</header>
+<p id="error" role="alert" class="error" hidden></p>
+<p id="loading" role="status">Destek merkezi açılıyor…</p>
+<section id="welcome" hidden>
+<div class="intro">
+<h1>Nasıl yardımcı olabiliriz?</h1>
+<p>Ekibimize yazın, yanıtları bu pencereden takip edin.</p>
+<svg class="art" viewBox="0 0 110 94" aria-hidden="true"><defs><linearGradient id="c" x1=".1" y1="0" x2=".6" y2="1"><stop stop-color="#987aff"/><stop offset="1" stop-color="#6949e6"/></linearGradient></defs><circle cx="55" cy="46" r="43" fill="#f6f3ff"/><g transform="rotate(10 70 49)"><path d="M59 35h28a11 11 0 0 1 11 11v15a11 11 0 0 1-11 11h-1v10L73 72H59A11 11 0 0 1 48 61V46a11 11 0 0 1 11-11" fill="#d6d0fe"/><path d="M70 50h15m-23 9h23" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><g transform="rotate(-11 40 39)"><path d="M23 16h39a12 12 0 0 1 12 12v19a12 12 0 0 1-12 12H37L21 70V59a12 12 0 0 1-10-12V28a12 12 0 0 1 12-12" fill="url(#c)"/><path d="M28 38h1m12 0h1m12 0h1" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g><path d="m93 6 2.3 6.4L102 15l-6.7 2.6L93 24l-2.3-6.4L84 15l6.7-2.6Z" fill="#b9a7ff"/></svg>
+</div>
+<form id="start">
+<div class="row">
+<label>Adınız ve soyadınız<input name="name" autocomplete="name" maxlength="120" required placeholder="Deniz Kaya"></label>
+<label>E-posta adresiniz<input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="deniz@example.com"></label>
+</div>
+<div><label>Konu<input name="subject" required maxlength="250" placeholder="Kısaca belirtin"></label>
+<div class="topics"><button type="button">Sipariş takibi</button><button type="button">İade ve değişim</button><button type="button">Teknik destek</button></div></div>
+<label>Mesajınız<textarea rows="3" name="body" required maxlength="6000" placeholder="Talebinizi buraya yazın…"></textarea></label>
+<button type="submit">Görüşmeyi başlat <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<p id="privacy" class="notice">Görüşmeniz bu tarayıcıda 24 saat boyunca açık kalır.</p>
+</form>
+</section>
+<section id="thread" hidden>
+<div id="subject"></div><div id="status" role="status"></div>
+<div role="log" aria-label="Görüşme" id="messages"></div>
+<form id="reply">
+<textarea name="body" rows="1" aria-label="Mesajınız" placeholder="Mesajınızı yazın…" maxlength="6000" required></textarea>
+<button type="submit" aria-label="Gönder"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 3L3 10l7 4 4 7 7-18ZM10 14 21 3" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+</form>
+</section>
+</section>
+<footer><svg viewBox="0 0 36 36" width="17" height="17" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#8b70ef"/><path d="M9 27V12a3 3 0 0 1 3-3h16l-3.6 4.8H14.1V22L9 27Z" fill="white"/><path d="M16.5 17H25l-3.5 4.8h-5z" fill="#efeaff"/></svg><b>FlowDesk AI</b><span>ile destekleniyor</span></footer>
+</main>
+<dialog id="confirm"><form method="dialog" style="display:block"><strong>Oturumu bitirelim mi?</strong><p>Bu görüşmeye tarayıcıdan erişiminiz sona erecek. Mesajlarınız destek ekibinde kalacak.</p><div class="row"><button value="stay" autofocus>Vazgeç</button><button value="leave">Oturumu bitir</button></div></form></dialog>
+<script>
+const byId = id => document.getElementById(id);
+const start = byId('start'), reply = byId('reply'), log = byId('messages');
+const statusText = byId('status'), connection = byId('link');
+let demo = false, active = false, ws, retry, revision = 0, previous = '', sending = false;
+const messageBox = reply.elements.body;
+function warn(text='') {
+  byId('error').hidden = !text;
+  byId('error').textContent = text;
+}
+async function request(path = '', body) {
+  const init = body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {};
+  const response = await fetch('/api/customer' + path, init);
+  const result = await response.json();
+  if (!response.ok) throw Error(result.detail || 'İşlem gerçekleştirilemedi.');
+  return result;
+}
+function render(ticket) {
+  byId('loading').hidden = true;
+  active = !!ticket;
+  byId('welcome').hidden = active;
+  byId('thread').hidden = byId('exit').hidden = !active;
+  byId('demo').hidden = active || !demo;
+  if (!ticket) {
+    clearTimeout(retry);
+    if (ws) ws.close();
+    connection.textContent = 'Destek merkezi';
+    connection.classList.remove('live');
+    previous = '';
+    log.replaceChildren();
+    return;
+  }
+  byId('subject').textContent = '#' + ticket.id + ' · ' + ticket.subject;
+  const last = ticket.messages.at(-1);
+  statusText.textContent = ticket.status === 'resolved' ? 'Çözüldü. Bir mesajla görüşmeyi yeniden açabilirsiniz.' :
+    last.from === 'customer' ? 'Mesajınız ulaştı. Ekibin yanıtı burada görünecek.' : 'Destek ekibi yanıt verdi.';
+  const fingerprint = ticket.id + '-' + last.at + '-' + ticket.messages.length;
+  if (fingerprint !== previous) {
+    previous = fingerprint;
+    log.replaceChildren();
+    for (const item of ticket.messages) {
+      const article = document.createElement('article'), body = document.createElement('p'), label = document.createElement('small');
+      const mine = item.from === 'customer';
+      if (mine) article.className = 'mine';
+      body.textContent = item.body;
+      label.textContent = (mine ? 'Siz' : 'Destek ekibi') + ' · ' + new Date(item.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+      article.append(body, label);
+      log.append(article);
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+  if (!ws || ws.readyState > 1) connect();
+}
+async function refresh() {
+  if (sending) return;
+  const id = ++revision;
+  try {
+    const info = await request();
+    if (id !== revision) return;
+    byId('company').textContent = info.company;
+    document.title = info.company + ' · Müşteri desteği';
+    demo = info.demo;
+    if (demo) byId('privacy').textContent = 'Demo ortamında yalnızca örnek ad ve e-posta kullanın.';
+    render(info.ticket);
+  } catch {
+    byId('loading').textContent = 'Bağlantı bekleniyor…';
+    retry = setTimeout(refresh, 4000);
+  }
+}
+function connect() {
+  clearTimeout(retry);
+  connection.textContent = 'Bağlanıyor…';
+  ws = new WebSocket((location.protocol==='https:'?'wss://':'ws://') + location.host + '/api/customer/live');
+  ws.onopen = () => { connection.textContent = 'Bağlı'; connection.classList.add('live'); refresh(); };
+  ws.onmessage = refresh;
+  ws.onclose = () => {
+    if (!active) return;
+    connection.textContent = 'Yeniden bağlanıyor…';
+    connection.classList.remove('live');
+    retry = setTimeout(refresh, 3000);
+  };
+}
+async function send(form, path) {
+  if (sending) return;
+  const fields = Object.fromEntries(new FormData(form));
+  if (Object.values(fields).some(value => !value.trim())) return warn('Lütfen tüm alanları doldurun.');
+  warn();
+  sending = true;
+  revision++;
+  const submit = form.querySelector('button[type=submit]');
+  submit.disabled = true;
+  byId('exit').disabled = true;
+  try {
+    const ticket = await request(path,fields);
+    form.reset();
+    render(ticket);
+    if (matchMedia('(pointer:fine)').matches) messageBox.focus();
+  } catch(e) { warn(e.message); }
+  finally { sending=false; submit.disabled=false; byId('exit').disabled=false; refresh(); }
+}
+start.onsubmit = e => { e.preventDefault(); send(start,'/start'); };
+reply.onsubmit = e => { e.preventDefault(); send(reply,'/reply'); };
+messageBox.onkeydown = e => {
+  if (e.key==='Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); reply.requestSubmit(); }
+};
+for (const btn of document.querySelectorAll('.topics button')) btn.onclick = () => {
+  start.elements.subject.value = btn.textContent;
+  start.elements.body.focus();
+};
+byId('exit').onclick = () => byId('confirm').showModal();
+byId('confirm').onclose = async () => {
+  if (byId('confirm').returnValue !== 'leave') return;
+  revision++;
+  try { await request('/end',{}); warn(); reply.reset(); render(null); }
+  catch(e) { warn(e.message); }
+};
+window.addEventListener('online',refresh);
+document.addEventListener('visibilitychange',() => { if (!document.hidden) refresh(); });
+refresh();
+</script>
+</body>
+</html>
