@@ -19,3 +19,7 @@ test-results/
 playwright-report/
 web/demo/
 .DS_Store
+
+web/next-env.d.ts
+*.bundle
+.cache/
