@@ -85,6 +85,36 @@
       "title": "Ödeme ve taksit seçenekleri",
       "body": "Kredi ve banka kartları ile ödeme yapabilirsiniz. Anlaşmalı kredi kartlarına 3 taksit imkânı sunulur. Ödeme sırasında hata alıyorsanız kartınızın internet alışverişine açık olduğunu kontrol edin.",
       "updatedAt": "2026-12-23T18:30:00+00:00"
+    },
+    {
+      "id": "d7",
+      "title": "Hesaba erişim ve şifre yenileme",
+      "body": "Giriş ekranında “Şifremi unuttum” seçeneğine dokunup kayıtlı e-posta adresinizi yazın. Parola yenileme bağlantısı gelmediyse gereksiz klasörünü kontrol edin ve en son gelen bağlantıyı kullanın. Şifrenizi ve doğrulama kodunuzu kimseyle paylaşmayın.",
+      "updatedAt": "2026-12-29T17:30:00+00:00"
+    },
+    {
+      "id": "d8",
+      "title": "Mükerrer ödeme ve provizyon",
+      "body": "Aynı sipariş için iki çekim görünüyorsa bankanızın uygulamasında iki işlemin de kesinleşip kesinleşmediğini kontrol edin. Biri bekleyen provizyondaysa henüz ikinci bir ödeme kesinleşmemiş olabilir. İki işlem de kesinleşmişse finans ekibi sipariş numarası, işlem tarihi ve tutarıyla inceleme yapabilir. Kart numaranızı, güvenlik kodunuzu veya doğrulama şifrenizi paylaşmayın.",
+      "updatedAt": "2026-12-29T17:30:00+00:00"
+    },
+    {
+      "id": "d9",
+      "title": "Teslim edildi görünen kayıp paket",
+      "body": "Paket teslim edildi görünüyor ama elinize ulaşmadıysa önce teslimat kaydındaki alıcı adını ve bina görevlisine bırakılıp bırakılmadığını kontrol edin. Paketi bulamazsanız sipariş numarasıyla destek ekibinden kargo firmasının teslimat kaydını incelemesini isteyebilirsiniz.",
+      "updatedAt": "2026-12-29T17:30:00+00:00"
+    },
+    {
+      "id": "d10",
+      "title": "Hasarlı teslimat",
+      "body": "Paket hasarlı geldiyse ürünü kullanmayın ve ambalajı saklayın. Destek ekibi hasar incelemesi için sipariş numarasıyla birlikte ürünün ve dış kutunun fotoğraflarına ihtiyaç duyar. Fotoğrafta adres etiketi gibi kişisel bilgileri kapatın.",
+      "updatedAt": "2026-12-29T17:30:00+00:00"
+    },
+    {
+      "id": "d11",
+      "title": "İade talebi ve gönderim kodu",
+      "body": "İadeyi başlatmak için Hesabım bölümünde Siparişlerim sayfasını açın, ürünü seçip “İade talebi oluştur” düğmesine basın. İade kodunuzu sipariş detayından alarak paketi belirtilen kargo firmasına teslim edin. Kod görünmüyorsa destek ekibi sipariş numarasıyla kontrol edebilir.",
+      "updatedAt": "2026-12-29T17:30:00+00:00"
     }
   ],
   "agents": [

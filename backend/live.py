@@ -6,6 +6,7 @@ import os
 from collections import defaultdict
 from contextlib import asynccontextmanager, suppress
 
+from anyio import CancelScope
 from fastapi import HTTPException, WebSocket, WebSocketDisconnect
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
@@ -111,4 +112,6 @@ class Live:
             self.watchers[workspace].discard(event)
             for task in tasks:
                 task.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
+            # A simultaneous tab disconnect must not interrupt child-task cleanup.
+            with CancelScope(shield=True):
+                await asyncio.gather(*tasks, return_exceptions=True)
