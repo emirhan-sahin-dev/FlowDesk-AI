@@ -112,6 +112,13 @@ function followUps(turn: Trial) {
     return ["İkisi de kesinleşti.", "İkincisi provizyonda."];
   if (/iptal|gecik/.test(topic))
     return ["Sipariş numaram NS-4821.", "Ücret iadesi ne kadar sürer?"];
+  if (turn.answer.sources.includes("d3") && /iade/.test(topic))
+    return ["İade kodunu nasıl alırım?", "Param ne zaman yatar?"];
+  if (
+    /param|ücret iadesi|geri ödeme/.test(topic) &&
+    /yolladım|gönderdim|yatmadı|onaylandı/.test(topic)
+  )
+    return ["İade onaylandı ama 8 iş günü geçti.", "Hangi karta geri ödenir?"];
   if (/iade|değişim|geri ödeme/.test(topic))
     return ["İade kodunu nasıl alırım?", "Param ne zaman yatar?"];
   if (/şifre|parola|hesap/.test(topic))

@@ -1040,6 +1040,99 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       !found,
     );
   }
+  // Resolve combined factual questions from the same public passages the
+  // customer can open. Active problems above, especially payment and loss,
+  // always take priority over policy lookups.
+  if (interactive && !linked && !refs.length && !declinesReturn.test(now) && !declinesCancel.test(now)) {
+    const previous = spoken(prior.at(-1) ?? "");
+    const returning = /\biade|geri (?:ver|gonder)/.test(now);
+    const wantsInvoice = /\b(?:e ?)?fatura/.test(now);
+    const missingInvoice =
+      wantsInvoice && /yok|kayip|bulam|kaybet|ulasam|gelmedi|gorem|faturasiz|nerede|nasil bul/.test(now);
+    const related =
+      (wantsInvoice && /\biade|hediye geldi/.test(previous)) ||
+      (returning && /fatura|hediye geldi/.test(previous));
+    const context = related ? previous + " " + now : now;
+    const present =
+      /hediye(?:si)? (?:olarak geldi|geldi|edil|gonderildi)|bana hediye|birisi almis|baskasi almis|hediyeydi|hediyeymis/.test(
+        context,
+      ) && !/hediye (?:kart|cek|paket)/.test(context);
+    const returnInfo = passage(rows, "returns", words);
+    const bill = passage(rows, "invoice", words);
+    if (
+      (missingInvoice || (returning && (present || (related && /fatura/.test(previous))))) &&
+      (returning || (related && /\biade/.test(previous))) &&
+      !/kurumsal|taksit|\d+ (?:gun|hafta)|para iade|iade ucret|iptal|kargo ucret/.test(now) &&
+      returnInfo &&
+      /fatura/.test(returnInfo.body) &&
+      bill &&
+      /kayitli e posta/.test(bill.body)
+    ) {
+      if (!returning && /faturasi ve orijinal ambalajiyla/.test(returnInfo.body))
+        tip("returns", "İade için faturayı ve orijinal ambalajı hazırlamanız gerekiyor.");
+      else cite(returnInfo);
+      if (present) {
+        tip(
+          "invoice",
+          "E-fatura, siparişi veren kişinin kayıtlı e-postasına gönderilir. Hediyeyi gönderen kişiden faturayı size iletmesini isteyebilirsiniz.",
+        );
+        if (
+          /nasil|adim|baslat|kod|nereden/.test(now) &&
+          passage(rows, "steps", words)?.body.includes("siparislerim")
+        )
+          tip(
+            "steps",
+            "İade talebini siparişin verildiği hesaptaki Siparişlerim sayfasından başlatabilirsiniz.",
+          );
+      } else {
+        cite(bill);
+        if (!/gereksiz|spam|kontrol ettim|baktim/.test(now))
+          lines.push("Gelen kutusunda ve gereksiz postada “fatura” diye aratır mısınız?");
+        else
+          lines.push(
+            "Orada da yoksa fatura gönderim kaydının kontrol edilmesi gerekiyor. Buraya e-posta adresinizi yazmayın.",
+          );
+      }
+      return answer(
+        "Müşteri iade için faturaya ulaşmak istiyor.",
+        "Faturaya erişemezse gönderim kaydını kontrol edin.",
+      );
+    }
+    if (
+      !late &&
+      !frustrated &&
+      !/\d|iptal|iade kod|kapida|kurumsal|degisim|hediye|kargo ucret|iade kargo|yola cikti|gonderdim|odeme hatasi|hasar|sifre|stok|kaybet|yok|onaylan|talebim/.test(
+        now,
+      ) &&
+      (text.includes("?") || /\b(?:ayrica|bir de|bide|ve|hem|peki)\b/.test(now))
+    ) {
+      const lookups: Fact[][] = [];
+      if (returning && /iade (?:sart|kosul|sures|hak|edebil)|kac gun.*iade|iade.*kac gun/.test(now))
+        lookups.push(["returns"]);
+      if (wantsInvoice) lookups.push(["invoice"]);
+      if (/\btaksit/.test(now)) lookups.push(["installment"]);
+      if (/\badres.*(?:degistir|duzelt|guncelle)/.test(now) && !/fatura adres|e posta adres/.test(now))
+        lookups.push(["address", "addressSent"]);
+      if (/\b(?:lamba|aydinlatma|avize)/.test(now) && /garanti/.test(now)) lookups.push(["guarantee"]);
+      if (/kargoya (?:ne zaman|kac gun|ver|cik)|ne zaman kargoya/.test(now)) lookups.push(["dispatch"]);
+      else if (
+        /(?:kargo|siparis|teslimat).{0,20}(?:ne zaman (?:gel|ulas|teslim)|kac (?:is )?gun)|teslimat suresi/.test(
+          now,
+        )
+      )
+        lookups.push(["dispatch", "arrival"]);
+      if (lookups.length >= 2 && lookups.length <= 3 && !money.test(now)) {
+        const passages = lookups.flat().map((f) => passage(rows, f, words));
+        if (passages.every(Boolean)) {
+          passages.forEach(cite);
+          return answer(
+            "Müşteri birkaç mağaza koşulunu birlikte soruyor.",
+            "İlgili koşulları kaynaklarıyla açıklayın.",
+          );
+        }
+      }
+    }
+  }
   if (intent === cancel && !declinesCancel.test(now)) {
     if (
       onTheWay ||

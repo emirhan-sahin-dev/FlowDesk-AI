@@ -7,7 +7,7 @@ These are local verification results from 29 December 2026. All checks used disp
 | Clean dependency install and frontend build | Passed | Node.js 24, npm ci, Next.js export, strict TypeScript, offline HTML bundle |
 | Pytest | 66 passed locally, 2 service checks skipped | HTTP API, sessions, roles, visitor isolation, file parsing, reminders, event replay, retrieval and mocked provider behavior |
 | Playwright | 28 passed | Desktop and mobile layouts, agent takeover, simulated returns, browser isolation, provider fallback and offline use |
-| Assistant and gateway | 56 passed | Turkish follow-ups, corrections, carts and returns, order confirmations, sensitive text filters, answer checks and concurrent daily and monthly limits |
+| Assistant and gateway | 60 passed | Turkish follow-ups, mixed questions, corrections, carts and returns, order confirmations, sensitive text filters, answer checks and concurrent daily and monthly limits |
 | Intent evaluation | 50/57 top-label matches | Disjoint hand-written questions, classifier only. See [evaluation notes](../model/README.md). |
 | PostgreSQL 16.2, pgvector and Redis | Included in Pytest | Real services, tenant-scoped embedding cache, duplicate webhook delivery, cross-process WebSocket updates |
 | Postman via Newman | 16 assertions passed | 13 requests with local credentials across demo and connector folders |

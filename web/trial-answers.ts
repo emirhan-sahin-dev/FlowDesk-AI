@@ -30,6 +30,9 @@ export function cloudInput(
   if (
     !publicText(question) ||
     answer.model !== "local" ||
+    (answer.sources.length > 1 &&
+      answer.confidence === "high" &&
+      !answer.handoff) ||
     ["Sohbet", "Selamlama", "Teşekkür", "Canlı destek"].includes(
       answer.intent,
     ) ||
