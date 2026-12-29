@@ -1,0 +1,115 @@
+{
+  "name": "FlowDesk AI · Customer support intake",
+  "nodes": [
+    {
+      "name": "Run sample",
+      "id": "0fbb5bd8-e476-4a6e-b4af-7e8ce96ec312",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -110
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Sample request",
+      "id": "e6b4ba17-2447-4543-b669-291adf0bb07f",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -300,
+        -110
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"body\": {\n    \"eventId\": \"n8n-demo-01\",\n    \"name\": \"Deniz Kaya\",\n    \"email\": \"deniz@example.test\",\n    \"subject\": \"Teslimat gecikmesi\",\n    \"body\": \"Siparişim hâlâ gelmedi. İptal edebilir miyim?\",\n    \"channel\": \"Web\"\n  }\n}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Authenticated form",
+      "id": "702294d4-0a86-4fc5-9c19-d794e5d24b1c",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -300,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "flowdesk-intake",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "be0337fa-954e-4fdf-a58b-384406ef4b8e"
+    },
+    {
+      "name": "Open FlowDesk ticket",
+      "id": "6bd0aa07-7efb-430d-b3ad-7fdef4aee0e5",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/webhooks/nova",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ eventId: $json.body.eventId, name: $json.body.name, email: $json.body.email, subject: $json.body.subject, body: $json.body.body, channel: 'Web' }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Run sample": {
+      "main": [
+        [
+          {
+            "node": "Sample request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample request": {
+      "main": [
+        [
+          {
+            "node": "Open FlowDesk ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authenticated form": {
+      "main": [
+        [
+          {
+            "node": "Open FlowDesk ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "23a5de41-32fe-4910-8484-71a2c5fb650b",
+  "tags": []
+}
