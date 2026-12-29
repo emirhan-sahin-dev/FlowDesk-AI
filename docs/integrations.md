@@ -104,7 +104,7 @@ These tools never edit a conversation. The client receives the selected knowledg
 1. Start with a separate, non-demo database and configure an admin account. Add a knowledge article and enable an assistant for the ticket's department or for **Tümü**. The department-specific agent wins. A disabled agent never runs.
 2. Set `OPENAI_API_KEY` only on the server. `OPENAI_MODEL` defaults to `gpt-5.4-mini`. Demo workspaces additionally require an explicit `ENABLE_DEMO_OPENAI=true` to permit paid requests. Keep such an instance private.
 3. For semantic re-ranking, configure PostgreSQL with the `vector` extension available. The optional embedding model defaults to `text-embedding-3-small` with 512 dimensions. The app attempts to create the extension and cache table on first use. A database administrator may install the extension in advance.
-4. Ask a question and compare the draft to its sources. The assistant uses the latest inbound message, the selected tone, optional model instructions and retrieved evidence. The order tool accepts no identifier and can only return the linked ID, product and status. Neither refund nor payment actions are available. Operators review the draft before replying.
+4. Ask a question and compare the draft to its sources. The assistant uses the latest inbound message, relevant recent customer context, the selected tone, optional model instructions and retrieved evidence. The order tool accepts no identifier and can only return the linked ID, product and status. Neither refund nor payment actions are available. Operators review the draft before replying.
 
 ### Retrieval and fallback
 

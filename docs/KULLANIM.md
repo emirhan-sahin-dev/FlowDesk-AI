@@ -1,8 +1,19 @@
 # FlowDesk AI kullanım kılavuzu
 
-## En hızlı deneme
+## Asistanla doğrudan sohbet et
 
-İnteraktif demoyu masaüstünde aç. Mobilde sol üstteki menüyü kullan. Demoda örnek mağaza, 10 talep ve 6 bilgi bankası belgesi var. Sadece örnek bilgiler kullan.
+[AI ile dene](https://flowdesk-ai-es-demo.racingbroth32.chatgpt.site/#try) bağlantısını aç. Buradaki mesajlar yalnızca açık sekmede tutulur ve temsilcinin gelen kutusuna düşmez. Yeni sohbet başlattığında deneme geçmişi temizlenir. Gerçek iletişim veya ödeme bilgilerini yazma.
+
+- **Kayıp kargo** seçeneğini dene. Ardından “Komşularıma da sordum, bulamadım” yaz. Asistanın teslimat kaydını kontrol etmeyi önermesini bekle.
+- “Kargo ücreti nedir?” diye sor. Ardından “Sepetim 850 TL” ve “Peki ya 1.200 TL?” yaz. Bilgi bankasındaki ücretsiz kargo sınırını nasıl uyguladığını incele.
+- “9 gün önce teslim aldım, iade edebilir miyim?” diye sor. Mağazanın 14 günlük örnek politikasına göre kalan süreyi ve gösterilen kaynağı kontrol et.
+- “İade etmek istemiyorum, adresimi değiştirmek istiyorum” yazarak asistanın talebin değiştiğini anlayıp anlamadığını dene.
+
+[Temsilci ekranında](https://flowdesk-ai-es-demo.racingbroth32.chatgpt.site/) bir görüşmeyi açıp **Görüşme özeti** bölümünden önerilen adımı ve dayanakları incele. Güven düzeyi bir tahmindir. Yanıtı göndermeden önce kontrol et.
+
+## Temsilci ve müşteri arasında mesajlaş
+
+İnteraktif demoyu masaüstünde aç. Mobilde sol üstteki menüyü kullan. Demoda örnek mağaza, 10 talep ve 11 bilgi bankası belgesi var. Sadece örnek bilgiler kullan.
 
 1. **Müşteri ekranı** bağlantısını aç. Yeni sekmede Deniz Kaya adına bir iade sorusu hazır gelir. **Görüşmeyi başlat** düğmesine bas.
 2. Önceki sekmede **Gelen kutusu** listesinin en üstündeki Deniz Kaya kaydını aç. Sağdaki **AI Asistan** bölümünde öneri ve kaynak gösterilir. Dar ekranlarda **AI asistan** düğmesine dokun.
@@ -36,7 +47,7 @@ Uygulamayı durdurmak için terminalde Ctrl+C tuşlarına bas. Yerel veriler **b
 
 ## Tam sürümün farkı
 
-Tarayıcı demosu yerel kurallarla yanıt önerir. Sunuculu sürüm ayrıca oturum ve rol kontrolü, PostgreSQL veya SQLite, canlı WebSocket iletimi, PDF metni çıkarma, webhook, MCP ve n8n entegrasyonu sunar. İsteğe bağlı OpenAI kullanımı için sunucuda API anahtarı gerekir. Yerel başlatıcı ücretli çağrıları kapalı tutar.
+Tarayıcı demosu Türkçe niyet sınıflandırma modeli, diyalog kuralları ve bilgi bankasıyla yanıt önerir. Modelin eğitimi ve sınırları model/README.md içinde belgelenmiştir. Sunuculu sürüm ayrıca oturum ve rol kontrolü, PostgreSQL veya SQLite, canlı WebSocket iletimi, PDF metni çıkarma, webhook, MCP ve n8n entegrasyonu sunar. İsteğe bağlı OpenAI kullanımı için sunucuda API anahtarı gerekir. Yerel başlatıcı ücretli çağrıları kapalı tutar.
 
 PostgreSQL ve Redis ile denemek için Docker Desktop açıkken proje kökünde `docker compose up --build` çalıştır. Aynı anda yerel başlatıcıyı çalıştırma. Kendi model bağlantın için **.env.example** dosyasının bir kopyasını **.env** adıyla oluştur. Örnek modda API çağrıları için hem `OPENAI_API_KEY` hem `ENABLE_DEMO_OPENAI=true` gerekir. Çağrılar ücret doğurabilir. Müşteri ekranından gelen anonim mesajlar yine yerel işlenir. Operatör, iki dairesel ok simgesiyle yeniden analiz isteyebilir.
 

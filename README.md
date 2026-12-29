@@ -2,11 +2,21 @@
 
 **A Turkish customer support desk with source-backed drafts and human approval.**
 
+[**Chat with the assistant**](https://flowdesk-ai-es-demo.racingbroth32.chatgpt.site/#try) · [**Explore the support desk**](https://flowdesk-ai-es-demo.racingbroth32.chatgpt.site/) · [Customer chat](https://flowdesk-ai-es-demo.racingbroth32.chatgpt.site/#customer)
+
+Built by [Emirhan Şahin](https://github.com/emirhan-sahin-dev) with AI-assisted development.
+
 A customer asks how long they have to return a product. FlowDesk opens a ticket, retrieves the relevant store policy and suggests a reply. The operator can open the source, change the wording, add a private note and send the final answer. The customer sees the answer in a separate chat window.
 
 [Download the offline demo](docs/FlowDesk-Demo.zip?raw=true) · [Watch the 24-second walkthrough](docs/FlowDesk-AI.mp4) · [Türkçe kullanım kılavuzu](docs/KULLANIM.md) · [Integration guide](docs/integrations.md) · [Test notes](docs/verification.md)
 
 ![FlowDesk inbox with a delayed order and the return policy cited in a suggested reply](docs/inbox.png)
+
+## Try a conversation
+
+Start with **“Kargom teslim edildi görünüyor ama bana ulaşmadı.”** Then follow up with **“Komşularıma da sordum, bulamadım.”** The assistant uses the previous turn to move from an initial check to the next step. Expand a source under the reply to see the store policy.
+
+The public playground runs on your device and keeps its trial messages in the current tab. It uses a Turkish intent classifier trained on 333 synthetic examples, 11 editable store documents and a dialogue planner. The support desk separately saves example tickets in this browser. Use fictional information. See the [training code, results and limits](model/README.md).
 
 ## Open the demo without installing anything
 
@@ -99,7 +109,7 @@ flowchart TD
 
 ### How drafts are grounded
 
-The local engine ranks overlapping passages and extracts a relevant sentence. The portable browser build uses a smaller TypeScript implementation. The optional provider path can re-rank evidence using embeddings and asks the model for a typed response. Unknown source IDs and invalid responses trigger the local fallback. Visitor messages always use local drafting until a signed-in operator requests another analysis.
+The local engine ranks overlapping passages and extracts a relevant sentence. The browser build combines a trained intent classifier with a TypeScript dialogue planner and passage retrieval. It distinguishes elapsed return time from refund processing and can calculate the shipping threshold in kuruş. The optional provider path can re-rank evidence using embeddings and asks the model for a typed response. Unknown source IDs and invalid responses trigger the local fallback. Visitor messages always use local drafting until a signed-in operator requests another analysis.
 
 Orders arrive as trusted webhook metadata or demo fixtures. The model can read the current ticket's linked order, never an arbitrary order supplied by a visitor. No assistant action cancels an order, issues a refund or sends a draft. The built-in web chat delivers operator replies. WhatsApp, Instagram and email are channel labels until an external provider is connected.
 
@@ -112,6 +122,9 @@ Activate a Python 3.12 virtual environment before installing dependencies. On Wi
 ```sh
 python -m pip install -r backend/requirements.txt
 python -m pytest -q backend
+node scripts/train-intent.mjs --check
+node scripts/evaluate-intent.mjs
+node --test scripts/*.test.mjs
 cd web
 npm ci
 npm run build
