@@ -1,0 +1,446 @@
+{
+  "workspace": {
+    "id": "nova",
+    "name": "Nova Studio"
+  },
+  "workspaces": [
+    {
+      "id": "nova",
+      "name": "Nova Studio"
+    },
+    {
+      "id": "atlas",
+      "name": "Atlas"
+    }
+  ],
+  "me": {
+    "id": "m1",
+    "name": "Ece Kaya",
+    "email": "demo@flowdesk.local",
+    "role": "admin",
+    "department": "Destek"
+  },
+  "members": [
+    {
+      "id": "m1",
+      "name": "Ece Kaya",
+      "email": "demo@flowdesk.local",
+      "role": "admin",
+      "department": "Destek"
+    },
+    {
+      "id": "m2",
+      "name": "Kerem Can",
+      "email": "kerem@example.test",
+      "role": "agent",
+      "department": "Operasyon"
+    },
+    {
+      "id": "m3",
+      "name": "Selin Yıldız",
+      "email": "selin@example.test",
+      "role": "agent",
+      "department": "Satış"
+    }
+  ],
+  "departments": [
+    "Destek",
+    "Satış",
+    "Operasyon",
+    "Finans"
+  ],
+  "articles": [
+    {
+      "id": "d1",
+      "title": "İptal ve iade koşulları",
+      "body": "Kargoya verilmemiş siparişler için iptal talebi oluşturulabilir. İptal işlemi ekip onayından sonra gerçekleşir. Teslim alınan ürünler 14 gün içinde faturası ve orijinal ambalajıyla iade edilebilir. Onaylanan iadelerin tutarı 3–7 iş gününde aynı ödeme yöntemine aktarılır.",
+      "updatedAt": "2026-12-28T18:30:00+00:00"
+    },
+    {
+      "id": "d2",
+      "title": "Kargo ve teslimat süreleri",
+      "body": "Siparişler 1–3 iş günü içinde kargoya verilir. Kargo takip bağlantısı sipariş yola çıktığında e-posta ile gönderilir. Teslimat süresi kargoya verildikten sonra 2–4 iş günüdür. 1.000 TL üzeri siparişlerde kargo ücretsizdir.",
+      "updatedAt": "2026-12-27T18:30:00+00:00"
+    },
+    {
+      "id": "d3",
+      "title": "Fatura ve kurumsal siparişler",
+      "body": "E-faturalar sipariş kargoya verildiğinde kayıtlı e-posta adresine iletilir. Kurumsal fatura için sipariş tamamlanmadan önce vergi numarası, vergi dairesi ve şirket unvanı eklenmelidir.",
+      "updatedAt": "2026-12-26T18:30:00+00:00"
+    },
+    {
+      "id": "d4",
+      "title": "Teslimat adresi değişikliği",
+      "body": "Teslimat adresi paket kargoya verilmeden önce destek ekibinin onayıyla değiştirilebilir. Yola çıkan siparişlerde değişiklik için kargo firmasıyla iletişime geçilmelidir.",
+      "updatedAt": "2026-12-25T18:30:00+00:00"
+    },
+    {
+      "id": "d5",
+      "title": "Ürün bakımı ve garanti",
+      "body": "Aydınlatma ürünleri 2 yıl garantilidir. Bakım için ürünü prizden çıkarıp kuru ve yumuşak bir bezle silin. Sorun devam ederse sipariş numaranızla servis talebi oluşturabilirsiniz.",
+      "updatedAt": "2026-12-24T18:30:00+00:00"
+    },
+    {
+      "id": "d6",
+      "title": "Ödeme ve taksit seçenekleri",
+      "body": "Kredi ve banka kartları ile ödeme yapabilirsiniz. Anlaşmalı kredi kartlarına 3 taksit imkânı sunulur. Ödeme sırasında hata alıyorsanız kartınızın internet alışverişine açık olduğunu kontrol edin.",
+      "updatedAt": "2026-12-23T18:30:00+00:00"
+    }
+  ],
+  "agents": [
+    {
+      "id": "a1",
+      "name": "Nova Asistan",
+      "department": "Tümü",
+      "tone": "friendly",
+      "instructions": "Müşteriye adıyla hitap et. Yalnızca doğrulanmış bilgilere dayan. İade ve iptal işlemleri için ekip onayı iste.",
+      "enabled": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "name": "Olumsuz mesajlara öncelik ver",
+      "trigger": "negative",
+      "action": "priority",
+      "value": "high",
+      "enabled": true
+    },
+    {
+      "id": "r2",
+      "name": "Yanıtsız talepleri hatırlat",
+      "trigger": "idle",
+      "action": "task",
+      "value": "Müşteriye geri dönüş yap",
+      "enabled": true
+    },
+    {
+      "id": "r3",
+      "name": "Acil talepleri ekibe aktar",
+      "trigger": "urgent",
+      "action": "assign",
+      "value": "Operasyon",
+      "enabled": false
+    }
+  ],
+  "tickets": [
+    {
+      "id": "1042",
+      "name": "Derya Yılmaz",
+      "email": "derya@example.test",
+      "subject": "Sipariş iptal talebi",
+      "channel": "WhatsApp",
+      "status": "open",
+      "priority": "high",
+      "assignee": "m1",
+      "unread": false,
+      "department": "Destek",
+      "messages": [
+        {
+          "id": "1042-p0",
+          "body": "Merhaba, siparişimle ilgili yardımcı olabilir misiniz?",
+          "at": "2026-12-29T18:19:00+00:00",
+          "from": "customer"
+        },
+        {
+          "id": "1042-p1",
+          "body": "Merhaba Derya Hanım, elbette. Sipariş numaranızı paylaşabilir misiniz?",
+          "at": "2026-12-29T18:21:00+00:00",
+          "from": "agent"
+        },
+        {
+          "id": "1042-p2",
+          "body": "Tabii, sipariş numaram #NS-4821.",
+          "at": "2026-12-29T18:24:00+00:00",
+          "from": "customer"
+        },
+        {
+          "id": "1042-last",
+          "at": "2026-12-29T18:28:00+00:00",
+          "body": "Geçen hafta sipariş verdim, hâlâ kargoya verilmemiş. Artık beklemek istemiyorum. Siparişimi iptal edebilir miyiz?",
+          "from": "customer"
+        }
+      ],
+      "tasks": [],
+      "order": {
+        "id": "NS-4821",
+        "product": "Luna masa lambası",
+        "status": "Hazırlanıyor",
+        "amount": "₺1.849,00"
+      },
+      "ai": {
+        "intent": "Sipariş iptali",
+        "sentiment": "Olumsuz",
+        "draft": "Merhaba Derya Hanım, gecikme için üzgünüm. #NS-4821 numaralı siparişiniz henüz kargoya verilmemiş. Dilerseniz iptal talebinizi ekibimize iletebilirim. İptal onaylandığında tutar 3–7 iş günü içinde kartınıza iade edilir.",
+        "sources": [
+          "d1"
+        ],
+        "handoff": false,
+        "model": "local"
+      }
+    },
+    {
+      "id": "1041",
+      "name": "Mert Aydın",
+      "email": "mert@example.test",
+      "subject": "Teslimat adresi değişikliği",
+      "channel": "E-posta",
+      "status": "open",
+      "priority": "normal",
+      "assignee": "m2",
+      "unread": true,
+      "department": "Operasyon",
+      "messages": [
+        {
+          "id": "1041-last",
+          "at": "2026-12-29T18:22:00+00:00",
+          "body": "Merhaba, yeni bir adrese taşındım. Teslimat adresimi değiştirebilir miyim?",
+          "from": "customer"
+        }
+      ],
+      "tasks": [],
+      "ai": {
+        "intent": "Adres değişikliği",
+        "sentiment": "Nötr",
+        "draft": "Merhaba Mert Bey, siparişiniz henüz kargoya verilmediyse adres değişikliği için destek ekibimiz yardımcı olabilir. Sipariş numaranızı iletebilir misiniz?",
+        "sources": [
+          "d4"
+        ],
+        "handoff": false,
+        "model": "local"
+      }
+    },
+    {
+      "id": "1040",
+      "name": "İrem Aksoy",
+      "email": "irem@example.test",
+      "subject": "Stok bilgisi",
+      "channel": "Instagram",
+      "status": "pending",
+      "priority": "normal",
+      "assignee": "m3",
+      "unread": true,
+      "department": "Satış",
+      "messages": [
+        {
+          "id": "1040-last",
+          "at": "2026-12-29T18:14:00+00:00",
+          "body": "Krem rengi tekrar ne zaman stokta olur? Tasarımına bayıldım!",
+          "from": "customer"
+        }
+      ],
+      "tasks": [],
+      "ai": {
+        "intent": "Ürün bilgisi",
+        "sentiment": "Olumlu",
+        "draft": "Merhaba İrem Hanım, ilginiz için teşekkürler. Güncel stok tarihini satış ekibimizden teyit edip size dönüş yapalım.",
+        "sources": [],
+        "handoff": true,
+        "model": "local"
+      }
+    },
+    {
+      "id": "1039",
+      "name": "Can Demir",
+      "email": "can@example.test",
+      "subject": "Faturamı bulamıyorum",
+      "channel": "Web",
+      "status": "open",
+      "priority": "normal",
+      "assignee": "",
+      "unread": false,
+      "department": "Finans",
+      "messages": [
+        {
+          "id": "1039-last",
+          "at": "2026-12-29T18:06:00+00:00",
+          "body": "E-fatura hâlâ ulaşmadı, tekrar gönderebilir misiniz?",
+          "from": "customer"
+        }
+      ],
+      "tasks": [],
+      "ai": {
+        "intent": "Fatura talebi",
+        "sentiment": "Nötr",
+        "draft": "Merhaba Can Bey, e-faturanız kargoya teslim sırasında kayıtlı e-posta adresinize gönderilir. Sipariş numaranızı paylaşabilir misiniz?",
+        "sources": [
+          "d3"
+        ],
+        "handoff": false,
+        "model": "local"
+      }
+    },
+    {
+      "id": "1038",
+      "name": "Zeynep Aras",
+      "email": "zeynep@example.test",
+      "subject": "Ödeme hatası",
+      "channel": "WhatsApp",
+      "status": "open",
+      "priority": "urgent",
+      "assignee": "m1",
+      "unread": true,
+      "department": "Finans",
+      "messages": [
+        {
+          "id": "1038-last",
+          "at": "2026-12-29T17:53:00+00:00",
+          "body": "Ödeme yaparken iki kez hata aldım. Yardımcı olur musunuz?",
+          "from": "customer"
+        }
+      ],
+      "tasks": [],
+      "ai": {
+        "intent": "Ödeme sorunu",
+        "sentiment": "Olumsuz",
+        "draft": "Merhaba Zeynep Hanım, yaşadığınız sorun için üzgünüm. Kartınızın internet alışverişine açık olduğunu kontrol eder misiniz?",
+        "sources": [
+          "d6"
+        ],
+        "handoff": false,
+        "model": "local"
+      }
+    },
+    {
+      "id": "1037",
+      "name": "Burak Koç",
+      "email": "burak@example.test",
+      "subject": "Kargo takip numarası",
+      "channel": "E-posta",
+      "status": "pending",
+      "priority": "normal",
+      "assignee": "m2",
+      "unread": false,
+      "department": "Operasyon",
+      "messages": [
+        {
+          "id": "1037-last",
+          "at": "2026-12-29T17:35:00+00:00",
+          "body": "Kargomu nereden takip edebilirim?",
+          "from": "customer"
+        }
+      ],
+      "tasks": [],
+      "ai": {
+        "intent": "Kargo takibi",
+        "sentiment": "Nötr",
+        "draft": "Merhaba Burak Bey, kargo takip bağlantınız siparişiniz yola çıktığında e-posta ile gönderilecek.",
+        "sources": [
+          "d2"
+        ],
+        "handoff": false,
+        "model": "local"
+      }
+    },
+    {
+      "id": "1036",
+      "name": "Aslı Öztürk",
+      "email": "asli@example.test",
+      "subject": "Garanti süresi",
+      "channel": "Instagram",
+      "status": "open",
+      "priority": "normal",
+      "assignee": "m3",
+      "unread": false,
+      "department": "Satış",
+      "messages": [
+        {
+          "id": "1036-last",
+          "at": "2026-12-29T17:08:00+00:00",
+          "body": "Lambalarınızın garanti süresi ne kadar?",
+          "from": "customer"
+        }
+      ],
+      "tasks": [],
+      "ai": {
+        "intent": "Garanti",
+        "sentiment": "Nötr",
+        "draft": "Merhaba Aslı Hanım, aydınlatma ürünlerimiz 2 yıl garantilidir.",
+        "sources": [
+          "d5"
+        ],
+        "handoff": false,
+        "model": "local"
+      }
+    },
+    {
+      "id": "1035",
+      "name": "Ozan Tunç",
+      "email": "ozan@example.test",
+      "subject": "Değişim talebi",
+      "channel": "Web",
+      "status": "resolved",
+      "priority": "normal",
+      "assignee": "m1",
+      "unread": false,
+      "department": "Destek",
+      "messages": [
+        {
+          "id": "1035-last",
+          "at": "2026-12-29T16:44:00+00:00",
+          "body": "İlginiz için çok teşekkürler, ürünüm elime ulaştı.",
+          "from": "customer"
+        }
+      ],
+      "tasks": []
+    },
+    {
+      "id": "1034",
+      "name": "Lale Çetin",
+      "email": "lale@example.test",
+      "subject": "Kurumsal fatura",
+      "channel": "E-posta",
+      "status": "resolved",
+      "priority": "normal",
+      "assignee": "m1",
+      "unread": false,
+      "department": "Finans",
+      "messages": [
+        {
+          "id": "1034-last",
+          "at": "2026-12-29T15:50:00+00:00",
+          "body": "Faturayı aldım, teşekkürler!",
+          "from": "customer"
+        }
+      ],
+      "tasks": []
+    },
+    {
+      "id": "1033",
+      "name": "Ege Şen",
+      "email": "ege@example.test",
+      "subject": "Kargo ücreti",
+      "channel": "Web",
+      "status": "pending",
+      "priority": "normal",
+      "assignee": "m1",
+      "unread": false,
+      "department": "Destek",
+      "messages": [
+        {
+          "id": "1033-last",
+          "at": "2026-12-29T12:59:00+00:00",
+          "body": "Ücretsiz kargo için alt limitiniz var mı?",
+          "from": "customer"
+        }
+      ],
+      "tasks": [],
+      "ai": {
+        "intent": "Kargo ücreti",
+        "sentiment": "Nötr",
+        "draft": "Merhaba Ege Bey, 1.000 TL üzeri siparişlerinizde kargo ücretsizdir.",
+        "sources": [
+          "d2"
+        ],
+        "handoff": false,
+        "model": "local"
+      }
+    }
+  ],
+  "usage": {
+    "calls": 8,
+    "tokens": 0,
+    "cost": 0
+  },
+  "mode": "demo"
+}
