@@ -4,9 +4,13 @@
 
 A customer asks how long they have to return a product. FlowDesk opens a ticket, retrieves the relevant store policy and suggests a reply. The operator can open the source, change the wording, add a private note and send the final answer. The customer sees the answer in a separate chat window.
 
-[Watch the 24-second walkthrough](docs/FlowDesk-AI.mp4) · [Türkçe kullanım kılavuzu](docs/KULLANIM.md) · [Integration guide](docs/integrations.md) · [Test notes](docs/verification.md)
+[Download the offline demo](docs/FlowDesk-Demo.zip?raw=true) · [Watch the 24-second walkthrough](docs/FlowDesk-AI.mp4) · [Türkçe kullanım kılavuzu](docs/KULLANIM.md) · [Integration guide](docs/integrations.md) · [Test notes](docs/verification.md)
 
 ![FlowDesk inbox with a delayed order and the return policy cited in a suggested reply](docs/inbox.png)
+
+## Open the demo without installing anything
+
+Download the demo ZIP above, extract it, then open **FlowDesk-AI.html** in a current desktop browser. Use **Müşteri ekranı** to try the customer side in a second tab. This version includes example data and a local assistant. No account or API key is required.
 
 ## Try it locally
 
