@@ -1,133 +1,147 @@
-# FlowDesk AI
+<p align="center"><strong>Türkçe</strong> &nbsp;|&nbsp; <a href="README.en.md">English</a></p>
 
-**A Turkish support desk with self-service chat, source-backed answers and human review.**
+<h1 align="center">FlowDesk AI</h1>
 
-[**Chat with the assistant**](https://flowdesk-ai-demo.netlify.app/#try) · [**Explore the support desk**](https://flowdesk-ai-demo.netlify.app/) · [Customer chat](https://flowdesk-ai-demo.netlify.app/#customer)
+<p align="center">Türkçe müşteri desteği için mağaza kurallarına göre yanıt veren bir asistan ve canlı destek paneli.</p>
 
-Built by [Emirhan Şahin](https://github.com/emirhan-sahin-dev) with AI-assisted development.
+<p align="center">
+  <a href="https://flowdesk-ai-demo.netlify.app/#try"><img src="docs/demo-tr.svg" alt="Canlı demoyu aç"></a>
+</p>
 
-A shopper received a cushion nine days ago. Can they still return it? In the demo, FlowDesk works out that five days remain, shows the store policy and asks for confirmation before creating a sample return code. When a customer needs a person, the support desk keeps the conversation together so an operator can pick up where the assistant left off.
+<p align="center">
+  <a href="https://flowdesk-ai-demo.netlify.app/">Destek paneli</a> ·
+  <a href="https://flowdesk-ai-demo.netlify.app/#customer">Müşteri sohbeti</a> ·
+  <a href="docs/FlowDesk-AI.mp4">24 saniyelik tanıtım</a>
+</p>
 
-[Download the offline demo](docs/FlowDesk-Demo.zip?raw=true) · [Watch the 24-second walkthrough](docs/FlowDesk-AI.mp4) · [Türkçe kullanım kılavuzu](docs/KULLANIM.md) · [Integration guide](docs/integrations.md) · [Test notes](docs/verification.md)
+[![FlowDesk gelen kutusunda müşteri görüşmesi, yanıt taslağı ve taslağın dayandığı mağaza kuralları](docs/inbox.png)](https://flowdesk-ai-demo.netlify.app/)
 
-![FlowDesk inbox with a delayed order and the return policy cited in a suggested reply](docs/inbox.png)
+**“Kırlenti dokuz gün önce teslim aldım. Hâlâ iade edebilir miyim?”** FlowDesk, mağazanın 14 günlük iade süresini kontrol eder, müşteriye beş günü kaldığını söyler ve örnek iade kodu oluşturmadan önce onayını ister. Müşteri sohbetinde bir temsilci devreye girerse önceki mesajları ve yanıtın dayandığı belgeyi aynı ekranda görebilir.
 
-## Try a conversation
+Projeyi [Emirhan Şahin](https://github.com/emirhan-sahin-dev) yapay zekâ desteğiyle geliştirdi.
 
-Start with **“Kargom teslim edildi görünüyor ama bana ulaşmadı.”** Then follow up with **“Komşularıma da sordum, bulamadım.”** The assistant uses the previous turn to move from an initial check to the next step. Expand a source under the reply to see the store policy.
+[Çevrimdışı demoyu indir](docs/FlowDesk-Demo.zip?raw=true) · [Kullanım kılavuzu](docs/KULLANIM.md) · [Entegrasyonlar](docs/integrations.md) · [Test sonuçları](docs/verification.md)
 
-- **Explore a purchase.** Open **Örnek siparişlerim** and select **Lina keten kırlent**. Ask for a return code, confirm, then ask when the refund arrives. The three fictional orders only change in this tab. No money moves.
-- **Check the arithmetic.** Ask “Sepetim 850 TL. Ücretsiz kargo için ne kadar eksik?” Then add “150 TL daha eklersem?” The demo store offers free shipping above 1,000 TL, so one kuruş still separates the new total from free shipping.
-- **Try the handoff.** Open [customer chat](https://flowdesk-ai-demo.netlify.app/#customer) and the [inbox](https://flowdesk-ai-demo.netlify.app/) in two tabs of the same browser. Ask about a duplicate payment. A pending authorization and two settled charges lead to different next steps. Selecting **Temsilciye bağlan** pauses automatic replies. You play the agent in the second tab.
+## Demoda neler deneyebilirsiniz?
 
-### How the browser demo answers
+**Kayıp kargo** örneğiyle başlayın. “Kargom teslim edildi görünüyor ama bana ulaşmadı.” yazın. Ardından “Komşularıma da sordum, bulamadım.” diye devam edin. Asistan önceki mesajı dikkate alarak bir sonraki adımı önerir. Yanıtın altındaki belgeyi açıp önerinin hangi kurala dayandığını inceleyebilirsiniz.
 
-A [Turkish classifier](model/README.md) trained on 333 synthetic examples, 11 store documents and a dialogue planner handle common questions on the device. The playground keeps turns in tab memory. The simulated inbox and customer chat use browser storage. Use fictional information throughout.
+- **İade kodu oluşturun.** **Örnek siparişlerim** bölümünden **Lina keten kırlent** ürününü seçin. İade kodu isteyin, işlemi onaylayın ve “Param ne zaman yatar?” diye sorun. Üç örnek siparişte yapılan değişiklikler yalnızca o sekmede geçerlidir. Gerçek ödeme veya iade işlemi yapılmaz.
+- **Kargo hesabını sınayın.** “Sepetim 850 TL. Ücretsiz kargo için ne kadar eksik?” diye sorun. Ardından “150 TL daha eklersem?” yazın. Sepet tam 1.000 TL olur. Mağaza yalnızca bu tutarın üzerindeki siparişlerde ücretsiz kargo sunduğu için bir kuruş daha gerekir.
+- **Görüşmeyi devralın.** [Müşteri sohbetini](https://flowdesk-ai-demo.netlify.app/#customer) ve [destek panelini](https://flowdesk-ai-demo.netlify.app/) aynı tarayıcıda iki ayrı sekmede açın. Bir sipariş için kartınızda iki çekim göründüğünü yazın. Asistan, bekleyen provizyonla kesinleşmiş iki ödeme için farklı adımlar önerir. **Temsilciye bağlan** seçeneği otomatik yanıtları durdurur. Diğer sekmede temsilci olarak görüşmeye devam edebilirsiniz.
 
-On the hosted **AI ile dene** page, **Karmaşık sorularda OpenAI desteği** is enabled by default. Switch it off for local processing. Eligible questions can travel through a Netlify Function to OpenAI with up to three previous customer questions and public store policies. The function has no access to the operator inbox. Filters for sensitive text are best effort. The sample orders, customer chat, modified knowledge base and offline ZIP use the local engine.
+### Tarayıcı demosu nasıl yanıt veriyor?
 
-The gateway is limited to 20 attempts per day and 150 per calendar month across all visitors, using Istanbul time. Netlify Blobs keeps conditional slot markers. Attempts can consume a slot even when generation fails. If the quota is full, storage is unavailable, or a reply fails validation, the browser uses its local answer. See [hosting](hosting/README.md) for build steps and limitations.
+Asistan, sık sorulan soruları cihazda yanıtlamak için 333 örnek müşteri mesajıyla eğitilmiş bir [Türkçe niyet sınıflandırıcısı](model/README.md), 11 mağaza belgesi ve konuşmanın akışını izleyen kurallar kullanır. **AI ile dene** bölümündeki görüşme sekmenin belleğinde kalır. Destek paneli ve müşteri sohbeti ise örnek kayıtları tarayıcının yerel depolama alanında tutar.
 
-## Open the demo without installing anything
+**Yalnızca örnek bilgiler kullanın.** Canlı demoda **Karmaşık sorularda OpenAI desteği** varsayılan olarak açıktır. Bu seçenek açıkken bazı sorular, önceki en fazla üç müşteri sorusu ve herkese açık mağaza kurallarıyla birlikte Netlify üzerinden OpenAI’a gönderilebilir. Kişisel bilgi filtreleri her hassas veriyi tanıyamayabilir. Bu işlevin temsilci gelen kutusuna erişimi yoktur.
 
-Download the demo ZIP above, extract it, then open **FlowDesk-AI.html** in a current desktop browser. Use **Müşteri ekranı** to try the customer side in a second tab. This version includes example data and a local assistant. No account or API key is required.
+Yanıtları tamamen cihazda hazırlamak için OpenAI desteğini kapatabilirsiniz. Örnek siparişlerde, müşteri sohbetinde, bilgi bankası değiştirildiğinde ve çevrimdışı sürümde yerel asistan çalışır.
 
-## Try it locally
+Gelişmiş yanıtlar için tüm ziyaretçilerin paylaştığı sınır, Türkiye saatiyle **günde 20, takvim ayında 150 denemedir**. Netlify Blobs her deneme için bir kullanım kaydı tutar. Başarısız denemeler de kotadan düşebilir. Sınır dolduğunda, depolama hizmetine erişilemediğinde veya üretilen yanıt doğrulamadan geçmediğinde tarayıcı yerel yanıtı gösterir. Ayrıntılar için [yayınlama kılavuzuna](hosting/README.md) bakın.
 
-For a local stack with PostgreSQL, pgvector and Redis, run the following from the repository root with Docker Compose v2.
+## Kurulum yapmadan çevrimdışı kullanım
+
+[Demo ZIP dosyasını](docs/FlowDesk-Demo.zip?raw=true) indirip bir klasöre çıkarın. **FlowDesk-AI.html** dosyasını güncel bir masaüstü tarayıcısında açın. **Müşteri ekranı** bağlantısı ikinci bir sekme açar. Örnek veriler ve yerel asistan pakete dahildir. Hesap veya API anahtarı gerekmez.
+
+## Uygulamayı bilgisayarınızda çalıştırın
+
+PostgreSQL, pgvector ve Redis ile çalıştırmak için proje kökünde Docker Compose v2 ile aşağıdaki komutu kullanın.
 
 ```sh
 docker compose up --build
 ```
 
-Open [the support desk](http://127.0.0.1:8000) and [the customer chat](http://127.0.0.1:8000/customer) in separate tabs. The initial demo signs into a synthetic workspace. No API key is needed. To stop the stack and retain data, run `docker compose down`.
+[Destek panelini](http://127.0.0.1:8000) ve [müşteri sohbetini](http://127.0.0.1:8000/customer) ayrı sekmelerde açın. Demo, örnek çalışma alanında otomatik oturum açar. API anahtarı gerekmez. Verileri koruyarak servisleri durdurmak için `docker compose down` komutunu çalıştırın.
 
-For a lightweight SQLite instance, use Python 3.12 and Node.js 24 with npm. On Windows, double-click **Baslat.cmd** or run the following command on any supported platform.
+SQLite ile çalıştırmak için Python 3.12, Node.js 24 ve npm kullanın. Windows’ta **Baslat.cmd** dosyasına çift tıklayabilir veya desteklenen sistemlerde şu komutu çalıştırabilirsiniz.
 
 ```sh
 python scripts/start.py
 ```
 
-This launcher creates a virtual environment, installs the API dependencies, builds the web client if needed and opens the demo on loopback. Pass `--build` to recompile after web edits. It always selects local drafting and a dedicated SQLite file. Use the manual setup below to control provider and database settings.
+Başlatıcı sanal ortamı oluşturur, API bağımlılıklarını yükler, gerekirse web arayüzünü derler ve uygulamayı yerel adreste açar. Arayüzü değiştirdikten sonra yeniden derlemek için komuta `--build` ekleyin. Başlatıcı her zaman yerel asistanı ve ayrı bir SQLite dosyasını kullanır. Sağlayıcı ve veritabanı ayarlarını kendiniz belirlemek için aşağıdaki geliştirme adımlarını izleyin.
 
-> Demo mode grants access to a sample administrator account. Keep it on your own machine and use fictional data. The demo login after signing out is `demo@flowdesk.local` with password `Flowdesk!2026`.
+> Demo modunda örnek bir yönetici hesabı açılır. Bu modu yalnızca kendi bilgisayarınızda örnek verilerle kullanın. Oturumu kapatırsanız `demo@flowdesk.local` adresi ve `Flowdesk!2026` parolasıyla yeniden giriş yapabilirsiniz.
 
-### A two-minute review
+### İki dakikada destek akışını deneyin
 
-1. In the customer tab, enter a sample name and email. Ask **“Ürünümü kaç gün içinde iade edebilirim?”** and start the conversation.
-2. Open the new ticket in **Gelen kutusu**. The starter policy allows a return within 14 days. Check the linked source in the assistant pane.
-3. Write an **İç not** and confirm that it stays out of the customer chat.
-4. Select **Taslağı kullan**, edit the proposed reply and press **Gönder**. Verify that the approved message arrives in the other tab.
-5. Resolve the ticket with **Çöz**. A new customer message reopens it. Try a complaint to exercise the priority rule.
+1. Müşteri sekmesinde örnek bir ad ve e-posta adresi girin. **“Ürünümü kaç gün içinde iade edebilirim?”** sorusuyla görüşmeyi başlatın.
+2. **Gelen kutusu** bölümünde yeni talebi açın. Asistanın önerdiği 14 günlük süreyi bağlantılı mağaza belgesiyle karşılaştırın.
+3. **İç not** sekmesinden bir not ekleyin. Notun müşteri ekranında görünmediğini kontrol edin.
+4. **Taslağı kullan** ile yanıtı düzenleyin, **Gönder** düğmesine basın ve mesajın müşteri sekmesine ulaştığını kontrol edin.
+5. **Çöz** düğmesiyle talebi kapatın. Müşteri yeni bir mesaj yazdığında talep yeniden açılır. Öncelik kuralını denemek için bir şikâyet gönderin.
 
-## What the app handles
+## Özellikler
 
-| Area | Behavior |
+| Alan | Neler yapabilirsiniz? |
 |---|---|
-| Support desk | Search, status tabs, channel and assignee filters, internal notes, ownership, tasks and per-ticket draft separation. |
-| Customer chat | A separate visitor session follows one conversation for 24 hours. WebSockets synchronize approved messages. |
-| Knowledge | Import text-based PDFs, Markdown or UTF-8 text. Editing a source invalidates drafts linked to it. |
-| Assistant | Turkish intent and sentiment, department-specific configuration, suggested responses, explicit handoffs and evidence links. |
-| Automation | A visual trigger/action editor assigns a department, raises priority or creates a task. An idle rule follows up on unanswered messages after 24 hours. |
-| Team | Admin and agent roles, membership checks and workspace switching. Sample workspaces contain separate records. |
-| Reporting | Live ticket distribution, assistant call counts and estimated provider usage. |
-| Integrations | Authenticated, deduplicated webhook intake, public message feed, n8n workflow, Postman collection and three read-only MCP tools. |
+| Destek paneli | Görüşmeleri arayın ve duruma, kanala veya temsilciye göre filtreleyin. Talep atayın, iç not ve görev ekleyin. Her talebin yanıt taslağı ayrı tutulur. |
+| Müşteri sohbeti | FastAPI sürümünde ziyaretçi oturumu 24 saat boyunca tek bir görüşmeye erişim sağlar. Onaylanmış mesajlar WebSocket üzerinden güncellenir. |
+| Bilgi bankası | Metin içeren PDF, Markdown veya UTF-8 metin dosyaları ekleyin. Bir belgeyi düzenlediğinizde o belgeye bağlı taslaklar geçersiz olur. |
+| Asistan | Türkçe mesajların amacını ve duygu tonunu inceleyin. Departman ayarlarını düzenleyin, yanıt önerilerini ve kaynaklarını kontrol edin. |
+| Otomasyon | Görsel kural editörüyle departman atayın, önceliği yükseltin veya görev oluşturun. Varsayılan kural, 24 saat yanıtsız kalan talepler için ekibe takip görevi açar. |
+| Ekip | Yönetici ve temsilci rollerini tanımlayın. Üyelik yetkilerine göre çalışma alanları arasında geçiş yapın. Her alanın kayıtları ayrıdır. |
+| Raporlar | Talep dağılımını, asistan çağrılarını ve tahmini model kullanımını izleyin. |
+| Entegrasyonlar | Kimlik doğrulamalı webhook ile olayları alın, yinelenen kayıtları önleyin ve müşteriye açık mesajlara erişin. n8n akışı, Postman koleksiyonu ve üç salt okunur MCP aracı dahildir. |
 
-![Building a rule for negative messages](docs/automations.png)
+![Olumsuz mesajlar için otomasyon kuralı oluşturma ekranı](docs/automations.png)
 
 <details>
-<summary>More product screens</summary>
+<summary>Diğer ekran görüntüleri</summary>
 
-![Knowledge base](docs/knowledge.png)
-![Reports](docs/reports.png)
-![Customer view in the portable demo](docs/visitor.png)
-<img src="docs/mobile.png" width="320" alt="Mobile conversation view">
-<img src="docs/customer.png" width="320" alt="Mobile customer contact form">
+![Bilgi bankası](docs/knowledge.png)
+![Raporlar](docs/reports.png)
+![Çevrimdışı demoda müşteri ekranı](docs/visitor.png)
+<img src="docs/mobile.png" width="320" alt="Mobil görüşme ekranı">
+<img src="docs/customer.png" width="320" alt="Mobil müşteri iletişim formu">
 
 </details>
 
-## Architecture
+## Mimari
 
-The FastAPI service serves the exported Next.js client and API on one origin. A workspace is the transaction boundary. Each change updates its stored snapshot and revision. WebSockets carry invalidation events. An authorized client fetches the current state after an event. Redis relays invalidations between processes, and periodic revision checks allow recovery if a notification is missed.
+FastAPI, statik olarak derlenen Next.js arayüzünü ve API’yi aynı adresten sunar. Her değişiklik, ilgili çalışma alanının kayıtlı durumunu ve sürüm numarasını günceller. WebSocket bildirimi alan yetkili istemciler güncel verileri yeniden çeker. Redis bu bildirimleri süreçler arasında iletir. Düzenli sürüm kontrolleri, kaçırılan güncellemelerin alınmasını sağlar.
 
 ```mermaid
 flowchart TD
-  C[Customer chat] --> V[Visitor session]
-  W[External workflow] --> H[Webhook and event ID check]
-  V --> S[FastAPI ticket service]
+  C[Müşteri sohbeti] --> V[Ziyaretçi oturumu]
+  W[Harici iş akışı] --> H[Webhook ve olay kimliği kontrolü]
+  V --> S[FastAPI destek servisi]
   H --> S
-  D[Next.js operator desk] --> S
-  S --> R[Rules and reminders]
-  S --> A[Assistant and retrieval]
-  A --> L[Local extractive drafts]
-  A --> O[Optional OpenAI and pgvector]
-  R --> DB[(SQLite or PostgreSQL)]
+  D[Next.js temsilci paneli] --> S
+  S --> R[Kurallar ve hatırlatmalar]
+  S --> A[Asistan ve kaynak arama]
+  A --> L[Yerel yanıt taslakları]
+  A --> O[İsteğe bağlı OpenAI ve pgvector]
+  R --> DB[(SQLite veya PostgreSQL)]
   S --> DB
-  DB --> B[Revision checks and Redis]
-  B --> X[WebSocket updates]
+  DB --> B[Sürüm kontrolü ve Redis]
+  B --> X[WebSocket bildirimleri]
   X --> D
   X --> C
 ```
 
-| Layer | Implementation |
+| Katman | Kullanılan teknolojiler |
 |---|---|
-| Interface | Next.js static export, React, TypeScript, Tailwind CSS, Lucide and a self-hosted Inter font |
-| Service | Python, FastAPI, Pydantic, Uvicorn, WebSockets and pypdf |
-| Persistence | SQLite for local development or PostgreSQL via psycopg, optional pgvector embedding cache and Redis Pub/Sub |
-| Assistant | Turkish lexical retrieval, optional OpenAI Responses API, structured output and a read-only linked-order function |
-| Verification | Pytest, Playwright, Postman and a GitHub Actions workflow for building, testing and container smoke checks |
+| Arayüz | Next.js, React, TypeScript, Tailwind CSS, Lucide ve uygulamayla sunulan Inter yazı tipi |
+| Sunucu | Python, FastAPI, Pydantic, Uvicorn, WebSocket ve pypdf |
+| Veri | Yerel geliştirmede SQLite veya psycopg ile PostgreSQL, isteğe bağlı pgvector vektör önbelleği ve Redis Pub/Sub |
+| Asistan | Türkçe metin arama, isteğe bağlı OpenAI Responses API, yapılandırılmış çıktı ve yalnızca görüşmeye bağlı siparişi okuyan işlev |
+| Doğrulama | Pytest, Playwright, Postman ve derleme, test, konteyner başlatma kontrollerini çalıştıran GitHub Actions iş akışı |
 
-### How drafts are grounded
+### Yanıtlar hangi bilgilere dayanıyor?
 
-The local engine ranks overlapping passages and extracts a relevant sentence. The browser build combines a trained intent classifier with a TypeScript dialogue planner and passage retrieval. It distinguishes elapsed return time from refund processing and can calculate the shipping threshold in kuruş. The optional provider path can re-rank evidence using embeddings and asks the model for a typed response. Unknown source IDs and invalid responses trigger the local fallback. In the FastAPI application, visitor messages use local drafting until a signed-in operator requests another analysis.
+Yerel asistan, soruyla eşleşen belge bölümlerini sıralar ve ilgili cümleleri seçer. Tarayıcı sürümünde eğitilmiş sınıflandırıcı ile TypeScript konuşma kuralları birlikte çalışır. Asistan, iade için kalan süreyle geri ödemenin banka hesabına yansıma süresini ayırır. Ücretsiz kargo eşiğini kuruş hassasiyetinde hesaplar.
 
-In the server application, orders arrive as trusted webhook metadata or demo fixtures. The model can read the current ticket's linked order, never an arbitrary order supplied by a visitor. A signed-in operator must review and send each server draft. The assistant has no access to a real cancellation or payment system. The built-in web chat delivers operator replies. WhatsApp, Instagram and email are channel labels until an external provider is connected.
+Sunucudaki isteğe bağlı OpenAI entegrasyonu, belgeleri anlamsal benzerliğe göre yeniden sıralayabilir ve modelden belirli bir şemaya uygun yanıt ister. Yanıt geçersizse veya model bilinmeyen bir kaynak gösterirse yerel asistan devreye girer. Oturum açmış bir temsilci yeniden analiz isteyene kadar ziyaretçi mesajları yerel olarak işlenir.
 
-See [docs/integrations.md](docs/integrations.md) for provider settings, information handling, MCP commands and the [n8n](integrations/flowdesk-n8n.json) and [Postman](integrations/FlowDesk.postman_collection.json) imports.
+FastAPI sürümünde sipariş bilgileri doğrulanmış webhook verilerinden veya örnek kayıtlardan gelir. Model yalnızca ilgili görüşmeye bağlanmış siparişi okuyabilir. Sunucunun hazırladığı her taslağı temsilci kontrol edip gönderir. Asistanın gerçek ödeme veya sipariş iptal sistemlerine erişimi yoktur. Yerleşik web sohbeti temsilci yanıtlarını müşteriye iletir. WhatsApp, Instagram ve e-posta üzerinden gerçek mesajlaşma için ayrıca sağlayıcı bağlantısı gerekir.
 
-## Development and verification
+Sağlayıcı ayarlarını, veri işleme adımlarını ve MCP komutlarını [entegrasyon kılavuzunda](docs/integrations.md) bulabilirsiniz. [n8n iş akışını](integrations/flowdesk-n8n.json) ve [Postman koleksiyonunu](integrations/FlowDesk.postman_collection.json) doğrudan içe aktarabilirsiniz.
 
-Activate a Python 3.12 virtual environment before installing dependencies. On Windows use `.venv\Scripts\activate` in Command Prompt, or run `source .venv/bin/activate` in a POSIX shell.
+## Geliştirme ve testler
+
+Bağımlılıkları yüklemeden önce Python 3.12 sanal ortamını etkinleştirin. Windows Komut İstemi’nde `.venv\Scripts\activate`, macOS veya Linux’ta `source .venv/bin/activate` komutunu kullanın.
 
 ```sh
 python -m pip install -r backend/requirements.txt
@@ -146,15 +160,17 @@ cd ..
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-- [Interactive API documentation](http://127.0.0.1:8000/docs) and [service health](http://127.0.0.1:8000/api/health) are available while the service is running.
-- `web/demo/index.html` is a self-contained, keyless browser simulator. It stores fictional records in local storage. The **Müşteri ekranı** link opens a second tab. The simulator includes no API credentials or server authentication.
-- For independent development, rebuild the static client after changes. Running the Next.js dev server alone supplies no API. Automated browser tests start their own isolated server.
-- The workflow at [verify.yml](.github/workflows/verify.yml) builds the app, tests it with disposable services and makes the standalone demo available as an Actions artifact.
+- Sunucu çalışırken [etkileşimli API belgelerine](http://127.0.0.1:8000/docs) ve [servis durumuna](http://127.0.0.1:8000/api/health) erişebilirsiniz.
+- `web/demo/index.html` tek başına çalışır. Örnek kayıtları tarayıcıda saklar. **Müşteri ekranı** ikinci bir sekme açar. Bu sürümde API anahtarı veya sunucu kimlik doğrulaması bulunmaz.
+- Arayüz değişikliklerinden sonra statik istemciyi yeniden derleyin. Next.js geliştirme sunucusu tek başına API sağlamaz. Tarayıcı testleri kendi geçici sunucusunu başlatır.
+- [GitHub Actions iş akışı](.github/workflows/verify.yml) uygulamayı derler, geçici servislerle test eder ve bağımsız HTML demosunu indirilebilir bir dosya olarak sunar.
 
-## Deployment boundaries
+## Dağıtım ve kullanım sınırları
 
-This implementation targets a small support team and local evaluation. It uses a per-workspace JSON snapshot and returns complete authorized workspace state to operators. Large inboxes would need pagination, narrower queries and a different write boundary. Generation can keep a write transaction open while waiting for a provider. Plan for a job queue before scaling.
+FlowDesk küçük bir destek ekibi ve yerel denemeler için tasarlandı. Her çalışma alanının durumu tek bir JSON kaydında saklanır. Temsilci, yetkili olduğu çalışma alanının tüm verilerini alır. Büyük gelen kutuları için sayfalama, daha dar kapsamlı sorgular ve daha küçük veri gruplarını güncelleyen işlemler gerekir. Modelden yanıt beklerken veritabanı yazma işlemi açık kalabildiğinden yüksek trafikte görev kuyruğu kullanılması önerilir.
 
-For a private install, start with a fresh database, set `DEMO_MODE=false`, provide `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` of at least 12 characters, and replace the example database password before initialization. Compose reads a local `.env` based on [.env.example](.env.example). The manual server reads process environment variables. Keep credentials out of source control. Use a URL-safe database password for the interpolated connection string. Disable customer entry if unused. For a network deployment, configure TLS and secure cookies, restrict access, review file and contact data retention, and verify backups and provider permissions. The included Compose configuration binds only to loopback.
+Özel bir kurulumda boş bir veritabanıyla başlayın. `DEMO_MODE=false` ayarını yapın, `ADMIN_EMAIL` değerini girin, en az 12 karakterlik güçlü bir `ADMIN_PASSWORD` belirleyin ve örnek veritabanı parolasını ilk başlatmadan önce değiştirin. Docker Compose, [.env.example](.env.example) dosyasından oluşturacağınız yerel `.env` dosyasını okur. Elle başlatılan sunucu ise süreç ortam değişkenlerini kullanır.
 
-See [third-party notices](docs/THIRD_PARTY.txt) for the bundled browser assets.
+Gizli bilgileri Git deposuna eklemeyin. Bağlantı adresinde kullanılan veritabanı parolası için URL ile uyumlu karakterler seçin. Kullanılmıyorsa müşteri girişini devre dışı bırakın. Uygulamayı ağa açmadan önce TLS ve güvenli çerezleri yapılandırın, erişimi sınırlandırın, dosya ve iletişim bilgilerinin saklama sürelerini gözden geçirin. Yedekleri ve sağlayıcı izinlerini doğrulayın. Projedeki Compose ayarları uygulamayı yalnızca yerel bilgisayardan erişilebilir şekilde başlatır.
+
+Tarayıcı sürümüne dahil edilen bileşenler için [üçüncü taraf lisanslarına](docs/THIRD_PARTY.txt) bakabilirsiniz.

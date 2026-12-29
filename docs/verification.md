@@ -16,7 +16,7 @@ These are local verification results from 29 December 2026. All checks used disp
 
 ## Reproduce
 
-Use the commands in the [README](../README.md). Backend tests run in isolated SQLite files by default. Two tests are conditional on disposable network services. Set all three variables below in the test shell to include them.
+Use the commands in the [README](../README.en.md). Backend tests run in isolated SQLite files by default. Two tests are conditional on disposable network services. Set all three variables below in the test shell to include them.
 
 - `TEST_DATABASE_URL` points to a disposable PostgreSQL database.
 - `TEST_VECTOR_DATABASE_URL` points to a disposable PostgreSQL database with the vector extension available. The same test database can be used.

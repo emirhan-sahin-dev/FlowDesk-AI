@@ -1,6 +1,6 @@
 # Integrations and assistant behavior
 
-The browser demo works on its own. For these integrations, run the API as described in the [project guide](../README.md). Examples assume a disposable local instance at `http://127.0.0.1:8000`.
+The browser demo works on its own. For these integrations, run the API as described in the [project guide](../README.en.md). Examples assume a disposable local instance at `http://127.0.0.1:8000`.
 
 ## Which features run where?
 

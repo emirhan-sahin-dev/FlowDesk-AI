@@ -52,10 +52,10 @@ Uygulamayı durdurmak için terminalde Ctrl+C tuşlarına bas. Yerel veriler **b
 
 ## Tam sürümün farkı
 
-Tarayıcı demosu Türkçe niyet sınıflandırma modeli, diyalog kuralları ve bilgi bankasıyla yanıt önerir. Modelin eğitimi ve sınırları model/README.md içinde belgelenmiştir. Sunuculu sürüm ayrıca oturum ve rol kontrolü, PostgreSQL veya SQLite, canlı WebSocket iletimi, PDF metni çıkarma, webhook, MCP ve n8n entegrasyonu sunar. İsteğe bağlı OpenAI kullanımı için sunucuda API anahtarı gerekir. Yerel başlatıcı ücretli çağrıları kapalı tutar.
+Tarayıcı demosu Türkçe niyet sınıflandırma modeli, diyalog kuralları ve bilgi bankasıyla yanıt önerir. Eğitim verilerini ve modelin sınırlarını [model açıklamasında](../model/README.md) inceleyebilirsin. Sunuculu sürüm ayrıca oturum ve rol kontrolü, PostgreSQL veya SQLite, canlı WebSocket iletimi, PDF metni çıkarma, webhook, MCP ve n8n entegrasyonu sunar. İsteğe bağlı OpenAI kullanımı için sunucuda API anahtarı gerekir. Yerel başlatıcı ücretli çağrıları kapalı tutar.
 
 PostgreSQL ve Redis ile denemek için Docker Desktop açıkken proje kökünde `docker compose up --build` çalıştır. Aynı anda yerel başlatıcıyı çalıştırma. Kendi model bağlantın için **.env.example** dosyasının bir kopyasını **.env** adıyla oluştur. Örnek modda API çağrıları için hem `OPENAI_API_KEY` hem `ENABLE_DEMO_OPENAI=true` gerekir. Çağrılar ücret doğurabilir. Müşteri ekranından gelen anonim mesajlar yine yerel işlenir. Operatör, iki dairesel ok simgesiyle yeniden analiz isteyebilir.
 
 Sohbet panelindeki WhatsApp, Instagram ve e-posta etiketleri örnektir. Bu sağlayıcılara gerçek mesaj iletimi için harici kanal bağlantısı gerekir. İptal veya geri ödeme talebi gerçek para hareketi başlatmaz.
 
-[İngilizce proje açıklaması](../README.md) · [Entegrasyon ayarları](integrations.md) · [Testler ve sınırlar](verification.md)
+[Proje ana sayfası](../README.md) · [İngilizce proje açıklaması](../README.en.md) · [Entegrasyon ayarları](integrations.md) · [Testler ve sınırlar](verification.md)
