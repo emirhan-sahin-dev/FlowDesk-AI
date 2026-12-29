@@ -1,0 +1,133 @@
+# FlowDesk AI
+
+**A Turkish customer support desk with source-backed drafts and human approval.**
+
+A customer asks how long they have to return a product. FlowDesk opens a ticket, retrieves the relevant store policy and suggests a reply. The operator can open the source, change the wording, add a private note and send the final answer. The customer sees the answer in a separate chat window.
+
+[Watch the 24-second walkthrough](docs/FlowDesk-AI.mp4) · [Türkçe kullanım kılavuzu](docs/KULLANIM.md) · [Integration guide](docs/integrations.md) · [Test notes](docs/verification.md)
+
+![FlowDesk inbox with a delayed order and the return policy cited in a suggested reply](docs/inbox.png)
+
+## Try it locally
+
+For a local stack with PostgreSQL, pgvector and Redis, run the following from the repository root with Docker Compose v2.
+
+```sh
+docker compose up --build
+```
+
+Open [the support desk](http://127.0.0.1:8000) and [the customer chat](http://127.0.0.1:8000/customer) in separate tabs. The initial demo signs into a synthetic workspace. No API key is needed. To stop the stack and retain data, run `docker compose down`.
+
+For a lightweight SQLite instance, use Python 3.12 and Node.js 24 with npm. On Windows, double-click **Baslat.cmd** or run the following command on any supported platform.
+
+```sh
+python scripts/start.py
+```
+
+This launcher creates a virtual environment, installs the API dependencies, builds the web client if needed and opens the demo on loopback. Pass `--build` to recompile after web edits. It always selects local drafting and a dedicated SQLite file. Use the manual setup below to control provider and database settings.
+
+> Demo mode grants access to a sample administrator account. Keep it on your own machine and use fictional data. The demo login after signing out is `demo@flowdesk.local` with password `Flowdesk!2026`.
+
+### A two-minute review
+
+1. In the customer tab, enter a sample name and email. Ask **“Ürünümü kaç gün içinde iade edebilirim?”** and start the conversation.
+2. Open the new ticket in **Gelen kutusu**. The starter policy allows a return within 14 days. Check the linked source in the assistant pane.
+3. Write an **İç not** and confirm that it stays out of the customer chat.
+4. Select **Taslağı kullan**, edit the proposed reply and press **Gönder**. Verify that the approved message arrives in the other tab.
+5. Resolve the ticket with **Çöz**. A new customer message reopens it. Try a complaint to exercise the priority rule.
+
+## What the app handles
+
+| Area | Behavior |
+|---|---|
+| Support desk | Search, status tabs, channel and assignee filters, internal notes, ownership, tasks and per-ticket draft separation. |
+| Customer chat | A separate visitor session follows one conversation for 24 hours. WebSockets synchronize approved messages. |
+| Knowledge | Import text-based PDFs, Markdown or UTF-8 text. Editing a source invalidates drafts linked to it. |
+| Assistant | Turkish intent and sentiment, department-specific configuration, suggested responses, explicit handoffs and evidence links. |
+| Automation | A visual trigger/action editor assigns a department, raises priority or creates a task. An idle rule follows up on unanswered messages after 24 hours. |
+| Team | Admin and agent roles, membership checks and workspace switching. Sample workspaces contain separate records. |
+| Reporting | Live ticket distribution, assistant call counts and estimated provider usage. |
+| Integrations | Authenticated, deduplicated webhook intake, public message feed, n8n workflow, Postman collection and three read-only MCP tools. |
+
+![Building a rule for negative messages](docs/automations.png)
+
+<details>
+<summary>More product screens</summary>
+
+![Knowledge base](docs/knowledge.png)
+![Reports](docs/reports.png)
+![Customer view in the portable demo](docs/visitor.png)
+<img src="docs/mobile.png" width="320" alt="Mobile conversation view">
+<img src="docs/customer.png" width="320" alt="Mobile customer contact form">
+
+</details>
+
+## Architecture
+
+The FastAPI service serves the exported Next.js client and API on one origin. A workspace is the transaction boundary. Each change updates its stored snapshot and revision. WebSockets carry invalidation events. An authorized client fetches the current state after an event. Redis relays invalidations between processes, and periodic revision checks allow recovery if a notification is missed.
+
+```mermaid
+flowchart TD
+  C[Customer chat] --> V[Visitor session]
+  W[External workflow] --> H[Webhook and event ID check]
+  V --> S[FastAPI ticket service]
+  H --> S
+  D[Next.js operator desk] --> S
+  S --> R[Rules and reminders]
+  S --> A[Assistant and retrieval]
+  A --> L[Local extractive drafts]
+  A --> O[Optional OpenAI and pgvector]
+  R --> DB[(SQLite or PostgreSQL)]
+  S --> DB
+  DB --> B[Revision checks and Redis]
+  B --> X[WebSocket updates]
+  X --> D
+  X --> C
+```
+
+| Layer | Implementation |
+|---|---|
+| Interface | Next.js static export, React, TypeScript, Tailwind CSS, Lucide and a self-hosted Inter font |
+| Service | Python, FastAPI, Pydantic, Uvicorn, WebSockets and pypdf |
+| Persistence | SQLite for local development or PostgreSQL via psycopg, optional pgvector embedding cache and Redis Pub/Sub |
+| Assistant | Turkish lexical retrieval, optional OpenAI Responses API, structured output and a read-only linked-order function |
+| Verification | Pytest, Playwright, Postman and a GitHub Actions workflow for building, testing and container smoke checks |
+
+### How drafts are grounded
+
+The local engine ranks overlapping passages and extracts a relevant sentence. The portable browser build uses a smaller TypeScript implementation. The optional provider path can re-rank evidence using embeddings and asks the model for a typed response. Unknown source IDs and invalid responses trigger the local fallback. Visitor messages always use local drafting until a signed-in operator requests another analysis.
+
+Orders arrive as trusted webhook metadata or demo fixtures. The model can read the current ticket's linked order, never an arbitrary order supplied by a visitor. No assistant action cancels an order, issues a refund or sends a draft. The built-in web chat delivers operator replies. WhatsApp, Instagram and email are channel labels until an external provider is connected.
+
+See [docs/integrations.md](docs/integrations.md) for provider settings, information handling, MCP commands and the [n8n](integrations/flowdesk-n8n.json) and [Postman](integrations/FlowDesk.postman_collection.json) imports.
+
+## Development and verification
+
+Activate a Python 3.12 virtual environment before installing dependencies. On Windows use `.venv\Scripts\activate` in Command Prompt, or run `source .venv/bin/activate` in a POSIX shell.
+
+```sh
+python -m pip install -r backend/requirements.txt
+python -m pytest -q backend
+cd web
+npm ci
+npm run build
+npm run check
+npm run demo
+npx playwright install chromium --only-shell
+npm test
+cd ..
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+- [Interactive API documentation](http://127.0.0.1:8000/docs) and [service health](http://127.0.0.1:8000/api/health) are available while the service is running.
+- `web/demo/index.html` is a self-contained, keyless browser simulator. It stores fictional records in local storage. The **Müşteri ekranı** link opens a second tab. The simulator includes no API credentials or server authentication.
+- For independent development, rebuild the static client after changes. Running the Next.js dev server alone supplies no API. Automated browser tests start their own isolated server.
+- The workflow at [verify.yml](.github/workflows/verify.yml) builds the app, tests it with disposable services and makes the standalone demo available as an Actions artifact.
+
+## Deployment boundaries
+
+This implementation targets a small support team and local evaluation. It uses a per-workspace JSON snapshot and returns complete authorized workspace state to operators. Large inboxes would need pagination, narrower queries and a different write boundary. Generation can keep a write transaction open while waiting for a provider. Plan for a job queue before scaling.
+
+For a private install, start with a fresh database, set `DEMO_MODE=false`, provide `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` of at least 12 characters, and replace the example database password before initialization. Compose reads a local `.env` based on [.env.example](.env.example). The manual server reads process environment variables. Keep credentials out of source control. Use a URL-safe database password for the interpolated connection string. Disable customer entry if unused. For a network deployment, configure TLS and secure cookies, restrict access, review file and contact data retention, and verify backups and provider permissions. The included Compose configuration binds only to loopback.
+
+See [third-party notices](docs/THIRD_PARTY.txt) for the bundled browser assets.
