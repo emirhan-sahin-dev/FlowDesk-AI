@@ -1,0 +1,53 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${FLOWDESK_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: postgresql://flowdesk:${DB_PASSWORD:-local_demo_only}@database:5432/flowdesk
+      REDIS_URL: redis://redis:6379/0
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Flowdesk!2026}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Yönetici}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      WORKSPACE_NAME: ${WORKSPACE_NAME:-FlowDesk}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CUSTOMER_CHAT_ENABLED: ${CUSTOMER_CHAT_ENABLED:-true}
+      CUSTOMER_CHAT_WORKSPACE: ${CUSTOMER_CHAT_WORKSPACE:-nova}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      WEBHOOK_WORKSPACE: ${WEBHOOK_WORKSPACE:-nova}
+      ENABLE_DEMO_OPENAI: ${ENABLE_DEMO_OPENAI:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      OPENAI_INPUT_USD_PER_MILLION: ${OPENAI_INPUT_USD_PER_MILLION:-0.75}
+      OPENAI_OUTPUT_USD_PER_MILLION: ${OPENAI_OUTPUT_USD_PER_MILLION:-4.50}
+      OPENAI_EMBEDDING_USD_PER_MILLION: ${OPENAI_EMBEDDING_USD_PER_MILLION:-0.02}
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  database:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: flowdesk
+      POSTGRES_DB: flowdesk
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local_demo_only}
+    volumes:
+      - flowdesk_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U flowdesk -d flowdesk"]
+      interval: 3s
+      timeout: 4s
+      retries: 25
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  flowdesk_data:
