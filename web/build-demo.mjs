@@ -43,7 +43,7 @@ const notices = await Promise.all(
   ),
 );
 const html =
-  '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowDesk AI • İnteraktif demo</title><style>' +
+  '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowDesk AI · Türkçe destek asistanı</title><meta name="description" content="Mağaza politikalarına dayalı yanıtları dene. İade, teslimat ve ödemeyle ilgili sorular sor, cevapların kaynaklarını incele."><style>' +
   result.outputFiles[0].text +
   '</style></head><body><div id="root"></div><script>' +
   js.outputFiles[0].text.replaceAll("</script", "<\\/script") +

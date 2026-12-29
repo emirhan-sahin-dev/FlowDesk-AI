@@ -55,6 +55,10 @@ export type Ticket = {
     sources: string[];
     handoff: boolean;
     model: string;
+    summary?: string;
+    nextStep?: string;
+    evidence?: { id: string; quote: string }[];
+    confidence?: "high" | "medium" | "low";
   };
   tasks: { id: string; title: string; done: boolean }[];
 };

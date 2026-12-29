@@ -1,4 +1,7 @@
 // Browser-only adapter for the portable demo. No network or account credentials.
+import { quantify } from "./calculations";
+import { predict } from "./intent";
+import { plan } from "./dialogue";
 import seed from "../backend/seed.json";
 import type { Sandbox } from "./components/client";
 import type {
@@ -13,6 +16,7 @@ import type {
 } from "./types";
 
 type Snapshot = {
+  version?: number;
   selected: string;
   spaces: State[];
   reminders: Record<string, string>;
@@ -35,6 +39,14 @@ function fresh(): Snapshot {
     new Date(Date.parse(iso) + offset).toISOString();
   messages.forEach((m) => (m.at = shift(m.at)));
   main.articles.forEach((a) => (a.updatedAt = shift(a.updatedAt)));
+  for (const t of main.tickets) {
+    if (
+      t.status !== "resolved" &&
+      t.messages.findLast((m) => m.from !== "note")?.from === "customer"
+    )
+      draft(main, t);
+    else delete t.ai;
+  }
   const second: State = {
     ...copy(main),
     workspace: main.workspaces[1],
@@ -45,7 +57,12 @@ function fresh(): Snapshot {
     rules: [],
     usage: { calls: 0, tokens: 0, cost: 0 },
   };
-  return { selected: main.workspace.id, spaces: [main, second], reminders: {} };
+  return {
+    version: 2,
+    selected: main.workspace.id,
+    spaces: [main, second],
+    reminders: {},
+  };
 }
 
 function read(): Snapshot {
@@ -56,8 +73,31 @@ function read(): Snapshot {
       stored?.spaces?.some(
         (s) => s.workspace.id === stored.selected && s.mode === "offline",
       )
-    )
+    ) {
+      if (!stored.version) {
+        const nova = stored.spaces.find((s) => s.workspace.id === "nova");
+        if (nova) {
+          for (const article of seed.articles.slice(6))
+            if (
+              !nova.articles.some(
+                (a) => a.id === article.id || a.title === article.title,
+              )
+            )
+              nova.articles.push(copy(article));
+          const usage = { ...nova.usage };
+          for (const t of nova.tickets)
+            if (
+              t.ai?.model === "local" &&
+              t.status !== "resolved" &&
+              t.messages.findLast((m) => m.from !== "note")?.from === "customer"
+            )
+              draft(nova, t);
+          nova.usage = usage;
+        }
+        stored.version = 2;
+      }
       return stored;
+    }
   } catch {
     /* Some viewers block local storage. Keep this session in memory. */
   }
@@ -139,151 +179,16 @@ const fold = (s: string) =>
     .replace(/ı/g, "i")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-const ignored = new Set(
-  "ama bana ben beni bir ile bu acik cok nasil neden ne zaman suresi kadar lutfen iyi gunler merhaba alabilir misiniz istiyorum hala icin hakkinda siparis urun hangi sonra kacinci once hafta".split(
-    " ",
-  ),
-);
-const terms = (str: string) =>
-  new Set(
-    fold(str)
-      .split(" ")
-      .filter((w) => w.length >= 3 && !ignored.has(w) && !/^\d+$/.test(w))
-      .map((w) => w.slice(0, 5))
-      .filter((w) => w !== "sipar" && w !== "urunl"),
-  );
-const topics: [string, RegExp, RegExp?][] = [
-  ["Sipariş iptali", /\b(iptal|vazgec)/, /\biptal/],
-  ["Teslimat adresi", /\badres/],
-  [
-    "Ücret iadesi",
-    /\b(para iade|ucret iade|param|geri ode)/,
-    /\b(aktar|iade tutar|geri ode)/,
-  ],
-  ["Ürün değişimi", /\b(degis|beden)/, /\b(degisim|beden)/],
-  ["İade", /\biade/],
-  ["Fatura", /\bfatura/],
-  ["Garanti", /\b(garanti|kirik|ariza|hasar|bozuk)/, /\bgaranti/],
-  ["Hediye kartı", /\b(hediye kart|hediye cek)/],
-  ["Ödeme", /\btaksit/],
-  ["Ödeme", /\b(odeme|kart|tahsil)/],
-  [
-    "Kargo ücreti",
-    /\b(kargo ucret|ucretsiz kargo|kargo bedel)/,
-    /\b(ucretsiz|kargo ucret)/,
-  ],
-  ["Kargo takibi", /\b(kargo|teslim|gonderi|takip)/],
-  ["Sipariş durumu", /\bsiparis/, /\b(takip|yola)/],
-  ["Stok bilgisi", /\b(stok|stog|tuken)/],
-  ["Ürün bilgisi", /\b(fiyat|renk|model)/],
-  ["Hesap erişimi", /\b(sifre|giris|hesab|hesap)/],
-];
-
-function draft(s: State, t: Ticket) {
+export function draft(s: State, t: Ticket) {
   const agent = [t.department, "Tümü"]
     .map((d) => s.agents.find((a) => a.department === d && a.enabled))
     .find(Boolean);
-  const body = t.messages.findLast((m) => m.from === "customer")?.body;
-  if (!agent || !body) {
+  if (!agent || !t.messages.some((m) => m.from === "customer")) {
     delete t.ai;
     return;
   }
-  const query = fold(body);
-  const thanks =
-    /\b(tesekkur|sagol|sag ol)/.test(query) &&
-    !/\b(ama|ancak|iade|iptal)/.test(query);
-  const topic = topics.find(([, match]) => match.test(query));
-  const intent = thanks ? "Teşekkür" : topic?.[0] || "Genel destek";
-  const focus = topic?.[2] || topic?.[1];
-  const negative =
-    /\b(acil|hala|hata|gelmedi|yanlis|sikayet|gecik|kirik|bozuk|bekliyorum|sorun|berbat|memnun degil|kotu|hasar|magdur|ulasmadi)/.test(
-      query,
-    );
-  const positive = thanks || /\b(harika|memnun|mukemmel|bayildi)/.test(query);
-  const words = terms(query);
-  function score(content: string) {
-    const matching = [...terms(content)].filter((w) => words.has(w)).length;
-    return matching * 2 + (focus?.test(fold(content)) ? 5 : 0);
-  }
-  let best = 0,
-    excerpt = "",
-    source = "";
-  if (!thanks)
-    for (const article of s.articles) {
-      if (
-        focus &&
-        [
-          "Stok bilgisi",
-          "Ürün bilgisi",
-          "Ürün değişimi",
-          "Kargo ücreti",
-          "Hediye kartı",
-        ].includes(intent) &&
-        !focus.test(fold(article.title + " " + article.body))
-      )
-        continue;
-      const titleScore = score(article.title);
-      for (const sentence of article.body.split(/(?<=[.!?])\s+|\n+/)) {
-        const value = titleScore + score(sentence);
-        if (value > best && sentence.trim()) {
-          best = value;
-          source = article.id;
-          excerpt = sentence.trim();
-        }
-      }
-    }
-  const sensitive = [
-    "Sipariş iptali",
-    "Teslimat adresi",
-    "İade",
-    "Ödeme",
-    "Ücret iadesi",
-    "Ürün değişimi",
-  ].includes(intent);
-  const order =
-    t.order &&
-    (sensitive ||
-      ["Kargo takibi", "Sipariş durumu", "Fatura"].includes(intent)) &&
-    (query.match(/\d{4,}/g) || []).every((n) => t.order?.id.includes(n))
-      ? t.order
-      : undefined;
-  const askNumber =
-    !order &&
-    (intent === "Sipariş durumu" ||
-      (intent === "Kargo takibi" &&
-        /\b(nerede\b|gelmedi|gecik|ulasma|hala)/.test(query)));
-  const handoff = sensitive || askNumber || !(source || order || thanks);
-  const greeting =
-    agent.tone === "formal"
-      ? "Merhaba, iletiniz için teşekkür ederiz.\n"
-      : agent.tone === "friendly"
-        ? "Merhaba " + t.name.split(" ")[0] + ",\n"
-        : "";
-  const reply = [];
-  if (negative && !thanks && agent.tone !== "concise")
-    reply.push("Yaşadığınız aksaklık için üzgünüz.");
-  if (order)
-    reply.push(
-      order.id + " numaralı siparişinizin durumu “" + order.status + "”.",
-    );
-  if (source)
-    reply.push(excerpt.length > 360 ? excerpt.slice(0, 357) + "…" : excerpt);
-  if (thanks) reply.push("Rica ederiz. Yardımcı olabildiysek ne mutlu!");
-  if (askNumber)
-    reply.push(
-      "Kontrol edebilmemiz için sipariş numaranızı paylaşabilir misiniz?",
-    );
-  else if (handoff)
-    reply.push("Ekibimiz talebinizi inceleyip size dönüş yapacak.");
+  t.ai = quantify(s, t, plan(s, t, agent, predict));
   s.usage.calls++;
-  t.ai = {
-    intent,
-    draft: greeting + reply.join(" "),
-    sources: source ? [source] : [],
-    sentiment: negative && !thanks ? "Olumsuz" : positive ? "Olumlu" : "Nötr",
-    handoff,
-    model: "local",
-  };
 }
 
 function applyRule(t: Ticket, r: Rule) {

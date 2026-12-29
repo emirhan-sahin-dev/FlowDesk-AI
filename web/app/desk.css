@@ -1526,3 +1526,102 @@
     padding-top: 6px;
   }
 }
+
+/* Expand the rationale in place without displacing the draft on first load. */
+.answer-details {
+  margin: -3px 0 13px;
+  color: #4e5770;
+  font-size: 12.5px;
+  border-top: 1px solid var(--line);
+}
+.answer-details summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 2px 1px;
+  list-style: none;
+  font-weight: 540;
+  cursor: pointer;
+}
+.answer-details summary::-webkit-details-marker {
+  display: none;
+}
+.answer-details summary:focus-visible {
+  outline: 2px solid #a994f3;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.answer-details summary:hover {
+  color: var(--violet);
+}
+.answer-details summary > svg:last-child {
+  margin-left: auto;
+}
+.answer-details summary .answer-confidence {
+  margin-left: auto;
+}
+.answer-details summary .answer-confidence + svg {
+  margin-left: 0;
+}
+.answer-details[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.answer-confidence {
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.confidence-high {
+  color: #147057;
+  background: #e5f7f0;
+}
+.confidence-medium {
+  color: #566280;
+  background: #edf0f8;
+}
+.confidence-low {
+  color: #975312;
+  background: #fff1db;
+}
+.answer-facts {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.answer-facts strong,
+.answer-facts button {
+  display: block;
+  font-weight: 590;
+  font-size: 12px;
+  color: #28334c;
+  margin-bottom: 3px;
+}
+.answer-facts button {
+  color: #6146cb;
+  text-align: left;
+}
+.answer-facts button:hover {
+  text-decoration: underline;
+}
+.answer-facts blockquote {
+  margin: 4px 0 0;
+  padding: 0 0 0 9px;
+  border-left: 2px solid #d5ccfc;
+}
+.answer-facts .answer-note {
+  color: var(--sub);
+  font-size: 11.5px;
+  line-height: 1.48;
+}
+.analysis > div > span {
+  flex-shrink: 0;
+}

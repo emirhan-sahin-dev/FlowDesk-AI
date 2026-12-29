@@ -17,6 +17,7 @@ import {
   Building2,
   CircleHelp,
   FlaskConical,
+  Sparkles,
   Search,
   LoaderCircle,
   ChartNoAxesCombined,
@@ -387,6 +388,19 @@ export default function Desk({ sandbox }: { sandbox?: Sandbox }) {
           ))}
         </nav>
         <div className="rail-bottom">
+          {sandbox && (
+            <a
+              href="#try"
+              target="_blank"
+              rel="noreferrer"
+              title="AI ile dene"
+              className="nav-btn"
+              style={{ color: "#e7deff" }}
+            >
+              <Sparkles size={18} />
+              <span>AI ile dene</span>
+            </a>
+          )}
           {state.customerChat !== false && (
             <a
               href={sandbox ? "#customer" : "/customer"}

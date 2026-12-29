@@ -1,3 +1,4 @@
+import { AssistantDetails } from "./AssistantDetails";
 import { useEffect, useRef, useState, Fragment } from "react";
 import {
   SlidersHorizontal,
@@ -603,6 +604,11 @@ function Conversation({
                   </b>
                 </div>
               </section>
+              <AssistantDetails
+                ai={ai}
+                articles={state.articles}
+                inspect={inspect}
+              />
               <section className="suggestion">
                 <div className="suggestion-title">
                   <Sparkles size={16} />
@@ -658,7 +664,7 @@ function Conversation({
                   Taslağı kullan
                 </button>
                 <small>
-                  {ai.model === "local" ? "Yerel asistan" : ai.model} ·
+                  {ai.model === "local" ? "Yerel asistan" : "AI asistan"} ·
                   Göndermeden önce kontrol edin
                 </small>
               </section>

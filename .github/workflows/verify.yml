@@ -37,6 +37,11 @@ jobs:
           TEST_DATABASE_URL: postgresql://postgres:flowdesk_test@127.0.0.1:5432/flowdesk_test
           TEST_VECTOR_DATABASE_URL: postgresql://postgres:flowdesk_test@127.0.0.1:5432/flowdesk_test
           TEST_REDIS_URL: redis://127.0.0.1:6379/0
+      - name: Check the local model and Turkish conversation scenarios
+        run: |
+          node scripts/train-intent.mjs --check
+          node scripts/evaluate-intent.mjs
+          node --test scripts/*.test.mjs
       - name: Build both frontends and run Playwright
         working-directory: web
         env:

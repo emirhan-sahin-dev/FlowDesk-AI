@@ -1,8 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Headset, PanelsTopLeft, Send } from "lucide-react";
-import type { Command, State } from "../types";
+import {
+  ChevronDown,
+  CircleHelp,
+  CreditCard,
+  FileText,
+  Headset,
+  PackageSearch,
+  PanelsTopLeft,
+  RefreshCw,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Truck,
+} from "lucide-react";
+import { nameInPreview, conversationalReply } from "../preview-memory";
+import { draft } from "../sandbox";
+import { citedPassages, Confidence } from "./AssistantDetails";
+import type { Article, Command, State, Ticket } from "../types";
 import { clock, Logo, Modal } from "./Common";
 
 type VisitorProps = {
@@ -10,6 +26,29 @@ type VisitorProps = {
   send: (command: Command) => State;
   exit: () => void;
 };
+
+const scenarios = [
+  {
+    label: "İade ve geri ödeme",
+    body: "Ürünümü kaç gün içinde iade edebilirim? Param ne zaman kartıma geri yatar?",
+    icon: RotateCcw,
+  },
+  {
+    label: "Gecikme ve iptal",
+    body: "Siparişim bir haftadır kargoya verilmedi. Artık beklemek istemiyorum, siparişimi iptal edebilir miyim?",
+    icon: Truck,
+  },
+  {
+    label: "Çift çekim",
+    body: "Kartımdan aynı sipariş için iki kez para çekildi. İkinci ödemeyi nasıl geri alabilirim?",
+    icon: CreditCard,
+  },
+  {
+    label: "Kayıp kargo",
+    body: "Kargom teslim edildi görünüyor ama paket bana ulaşmadı. Ne yapmalıyım?",
+    icon: PackageSearch,
+  },
+];
 
 const examples = [
   [
@@ -21,11 +60,26 @@ const examples = [
     "Teknik destek",
     "Hesabıma giriş yapamıyorum. Şifremi nasıl yenileyebilirim?",
   ],
+  ...scenarios.map((s) => [s.label, s.body]),
 ];
 
 // This view is a browser simulation. Server-backed visitors use /customer and a
 // separate restricted session. Never expose this demo as an authentication layer.
 export default function Visitor(props: VisitorProps) {
+  const [preview, setPreview] = useState(() => window.location.hash === "#try");
+  useEffect(() => {
+    const change = () => setPreview(window.location.hash === "#try");
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  if (preview)
+    return (
+      <Playground
+        key={props.state.workspace.id}
+        state={props.state}
+        exit={props.exit}
+      />
+    );
   return <Conversation key={props.state.workspace.id} {...props} />;
 }
 
@@ -132,7 +186,15 @@ function Conversation({ state, send, exit }: VisitorProps) {
                 Oturumu bitir
               </button>
             ) : (
-              <span className="visitor-tag">Demo</span>
+              <a
+                className="visitor-tag visitor-try-link"
+                href="#try"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <Sparkles size={14} />
+                AI ile dene
+              </a>
             )}
           </header>
           {error && (
@@ -362,7 +424,19 @@ function Conversation({ state, send, exit }: VisitorProps) {
           )}
         </section>
         <footer className="visitor-footer">
-          <Logo />
+          {ticket ? (
+            <a
+              className="visitor-tag visitor-try-link"
+              href="#try"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <Sparkles size={14} />
+              AI ile dene
+            </a>
+          ) : (
+            <Logo />
+          )}
           <button type="button" onClick={exit}>
             <PanelsTopLeft size={15} />
             Destek paneline dön
@@ -385,5 +459,338 @@ function Conversation({ state, send, exit }: VisitorProps) {
         )}
       </div>
     </main>
+  );
+}
+
+// Preview exchanges only exist in this component. They never call send(), the
+// storage adapter, the approval workflow, or any external provider.
+type Trial = {
+  question: string;
+  answer: NonNullable<Ticket["ai"]>;
+  articles: Article[];
+};
+
+function followUps(turn: Trial) {
+  if (turn.answer.intent === "Sohbet" || turn.answer.intent === "Selamlama")
+    return ["Kargo ücreti nedir?", "İade süresi nedir?"];
+  const topic = (turn.answer.intent + " " + turn.question).toLocaleLowerCase(
+    "tr",
+  );
+  if (/kargo ücreti/.test(topic))
+    return ["Sepetim 850 TL.", "Peki ya 1.200 TL?"];
+  if (/teslim edildi|kayıp|ulaşmadı/.test(topic))
+    return ["Bulamadım, komşularıma da sordum.", "Sipariş numaram NS-4821."];
+  if (/iki kez|çift|mükerrer/.test(topic))
+    return ["İkisi de kesinleşti.", "İkincisi provizyonda."];
+  if (/iptal|gecik/.test(topic))
+    return ["Sipariş numaram NS-4821.", "Ücret iadesi ne kadar sürer?"];
+  if (/iade|değişim|geri ödeme/.test(topic))
+    return ["İade kodunu nasıl alırım?", "Param ne zaman yatar?"];
+  if (/şifre|parola|hesap/.test(topic))
+    return ["Hâlâ e-posta gelmedi.", "Bağlantı çalışmıyor."];
+  if (/kargo|teslim/.test(topic))
+    return ["Takip numaramı nasıl bulurum?", "Peki ya ücreti?"];
+  return ["Siparişimi nasıl takip ederim?", "Teşekkür ederim."];
+}
+
+function Playground({ state, exit }: Pick<VisitorProps, "state" | "exit">) {
+  const [turns, setTurns] = useState<Trial[]>([]);
+  const [text, setText] = useState("");
+  const [error, warn] = useState("");
+  const [reset, askReset] = useState(false);
+  const stream = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const latest = turns.at(-1);
+  useEffect(() => {
+    const title = document.title;
+    document.title = "AI ile dene · FlowDesk AI";
+    return () => {
+      document.title = title;
+    };
+  }, []);
+  useEffect(() => {
+    if (!latest || !stream.current) return;
+    const node = stream.current;
+    // Keep the start of long answers in view, especially on small screens.
+    const row = node.lastElementChild?.querySelector(".try-answer");
+    node.scrollTop = row
+      ? row.getBoundingClientRect().top -
+        node.getBoundingClientRect().top +
+        node.scrollTop -
+        14
+      : node.scrollHeight;
+  }, [latest]);
+
+  function ask(raw: string) {
+    const question = raw.trim();
+    if (!question) return;
+    const timestamp = new Date().toISOString();
+    const messages: Ticket["messages"] = [];
+    for (const turn of turns) {
+      messages.push({
+        id: String(messages.length),
+        from: "customer",
+        body: turn.question,
+        at: timestamp,
+      });
+      messages.push({
+        id: String(messages.length),
+        from: "agent",
+        body: turn.answer.draft,
+        at: timestamp,
+      });
+    }
+    messages.push({
+      id: String(messages.length),
+      from: "customer",
+      body: question,
+      at: timestamp,
+    });
+    const alias = nameInPreview([...turns.map((t) => t.question), question]);
+    const ticket: Ticket = {
+      id: "private-preview",
+      subject: (turns[0]?.question ?? question).slice(0, 250),
+      name: alias,
+      email: "deniz@example.test",
+      channel: "Web",
+      department: state.departments[0],
+      status: "open",
+      priority: "normal",
+      assignee: "",
+      unread: false,
+      tasks: [],
+      messages,
+    };
+    try {
+      // Restrict inference to an ephemeral thread and a copy of its knowledge.
+      // The assistant's usage counter must not pollute workspace reporting.
+      const trial = structuredClone({ ...state, tickets: [ticket] });
+      draft(trial, trial.tickets[0]);
+      const answer =
+        trial.tickets[0].ai &&
+        (conversationalReply(turns, question, alias) ?? trial.tickets[0].ai);
+      if (!answer) {
+        warn(
+          "Bu departmanda etkin bir asistan yok. Destek panelinden bir asistan etkinleştirin.",
+        );
+        return;
+      }
+      const articles = trial.articles.filter((article) =>
+        answer.sources.includes(article.id),
+      );
+      setTurns((prev) => [...prev, { question, answer, articles }]);
+      setText("");
+      warn("");
+      if (matchMedia("(pointer:fine)").matches) input.current?.focus();
+    } catch {
+      warn("Bu soru için taslak hazırlanamadı. Lütfen tekrar deneyin.");
+    }
+  }
+
+  return (
+    <main className="fd-visitor">
+      <div className="visitor-wrap try-wrap">
+        <section className="visitor-panel try-panel" aria-label="AI ile dene">
+          <header className="visitor-head">
+            <span className="visitor-symbol">
+              <Sparkles size={21} />
+            </span>
+            <div className="visitor-identity">
+              <strong>AI ile dene</strong>
+              <span className="visitor-mode">
+                Özel önizleme · {state.workspace.name}
+              </span>
+            </div>
+            {latest ? (
+              <button
+                type="button"
+                className="visitor-chip try-new"
+                onClick={() => askReset(true)}
+              >
+                <RefreshCw size={13} />
+                Yeni sohbet
+              </button>
+            ) : (
+              <span className="visitor-tag">Yerel</span>
+            )}
+          </header>
+          <div
+            className="try-space"
+            id="try-chat"
+            ref={stream}
+            role="log"
+            aria-label="Deneme sohbeti"
+          >
+            {latest ? (
+              turns.map((turn, i) => <TrialMessages key={i} turn={turn} />)
+            ) : (
+              <div className="try-start">
+                <h1>Asistana bir soru sorun</h1>
+                <p>
+                  Örnek bir soru seçin veya kendi sorunuzla başlayın. Yanıtın
+                  dayandığı belgeleri de inceleyebilirsiniz.
+                </p>
+                <div className="try-grid">
+                  {scenarios.map(({ label, body, icon: Icon }) => (
+                    <button
+                      className="try-example"
+                      key={label}
+                      type="button"
+                      aria-label={label}
+                      onClick={() => ask(body)}
+                    >
+                      <span>
+                        <Icon size={17} />
+                        {label}
+                      </span>
+                      <span>{body}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          {error && (
+            <p className="visitor-error" role="alert">
+              {error}
+            </p>
+          )}
+          {latest && !text && (
+            <div
+              className="try-suggestions"
+              role="group"
+              aria-label="Takip sorusu önerileri"
+            >
+              {followUps(latest)
+                .filter((q) => !turns.some((turn) => turn.question === q))
+                .map((q) => (
+                  <button
+                    className="visitor-chip"
+                    type="button"
+                    key={q}
+                    onClick={() => {
+                      setText(q);
+                      input.current?.focus();
+                    }}
+                  >
+                    {q}
+                  </button>
+                ))}
+            </div>
+          )}
+          <form
+            className="visitor-reply"
+            id="try-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              ask(text);
+            }}
+          >
+            <textarea
+              ref={input}
+              name="body"
+              rows={text.length > 65 ? 3 : 1}
+              maxLength={6000}
+              aria-label="Mesajınız"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={
+                latest ? "Bir takip sorusu yazın…" : "Sorunuzu yazın…"
+              }
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing
+                ) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
+            />
+            <button
+              type="submit"
+              className="visitor-send"
+              disabled={!text.trim()}
+              aria-label="Gönder"
+            >
+              <Send size={19} />
+            </button>
+          </form>
+          <p className="try-privacy">
+            Sohbetiniz bu sekmede kalır. Gerçek müşteri bilgilerini paylaşmayın.
+          </p>
+        </section>
+        <footer className="visitor-footer">
+          <Logo />
+          <button type="button" onClick={exit}>
+            <PanelsTopLeft size={15} />
+            Destek paneline dön
+          </button>
+        </footer>
+        {reset && (
+          <Modal
+            title="Yeni sohbet başlatılsın mı?"
+            close={() => askReset(false)}
+          >
+            <p>Bu denemedeki sorular ve yanıtlar silinecek.</p>
+            <div className="visitor-actions">
+              <button className="btn" onClick={() => askReset(false)}>
+                Vazgeç
+              </button>
+              <button
+                className="btn primary"
+                onClick={() => {
+                  setTurns([]);
+                  setText("");
+                  warn("");
+                  askReset(false);
+                }}
+              >
+                Yeni sohbet başlat
+              </button>
+            </div>
+          </Modal>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function TrialMessages({ turn }: { turn: Trial }) {
+  const { answer } = turn;
+  const sources = citedPassages(answer, turn.articles);
+  return (
+    <article className="try-turn">
+      <p className="try-question">{turn.question}</p>
+      <section className="try-answer" aria-label="Yanıt taslağı">
+        <div className="try-answer-head">
+          <Sparkles size={15} />
+          <strong>Yanıt taslağı</strong>
+          <Confidence level={answer.confidence} />
+        </div>
+        <p>{answer.draft}</p>
+        {answer.handoff && (
+          <small>
+            <CircleHelp size={14} />
+            Ekip incelemesi gerekiyor.
+          </small>
+        )}
+        {sources.map(({ article, quotes }) => (
+          <details key={article.id} className="try-source">
+            <summary>
+              <FileText size={14} />
+              <span>{article.title}</span>
+              <ChevronDown size={15} />
+            </summary>
+            {quotes.length ? (
+              quotes.map((q) => <blockquote key={q}>“{q}”</blockquote>)
+            ) : (
+              <p>{article.body}</p>
+            )}
+          </details>
+        ))}
+      </section>
+    </article>
   );
 }

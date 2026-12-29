@@ -30,12 +30,16 @@ function Customer() {
   );
 }
 function App() {
-  const [visitor, view] = useState(location.hash === "#customer");
+  const [route, view] = useState(location.hash);
   useEffect(() => {
-    const change = () => view(location.hash === "#customer");
+    const change = () => view(location.hash);
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
-  return visitor ? <Customer /> : <Desk sandbox={sandbox} />;
+  return ["#customer", "#try"].includes(route) ? (
+    <Customer key={route} />
+  ) : (
+    <Desk sandbox={sandbox} />
+  );
 }
 createRoot(document.getElementById("root")!).render(<App />);
