@@ -2,7 +2,7 @@
 
 **A Turkish customer support desk with source-backed drafts and human approval.**
 
-[**Chat with the assistant**](https://flowdesk-ai-es-demo.racingbroth32.chatgpt.site/#try) · [**Explore the support desk**](https://flowdesk-ai-es-demo.racingbroth32.chatgpt.site/) · [Customer chat](https://flowdesk-ai-es-demo.racingbroth32.chatgpt.site/#customer)
+[**Chat with the assistant**](https://flowdesk-ai-demo.netlify.app/#try) · [**Explore the support desk**](https://flowdesk-ai-demo.netlify.app/) · [Customer chat](https://flowdesk-ai-demo.netlify.app/#customer)
 
 Built by [Emirhan Şahin](https://github.com/emirhan-sahin-dev) with AI-assisted development.
 
