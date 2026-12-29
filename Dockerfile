@@ -4,6 +4,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY web/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY backend/seed.json ../backend/seed.json
+COPY hosting/guard.mjs ../hosting/guard.mjs
 COPY web/ ./
 RUN npm run build
 

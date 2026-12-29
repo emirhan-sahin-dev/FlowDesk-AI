@@ -80,7 +80,8 @@ test("the demo operator can inspect evidence while a customer sees only confirme
   await page.getByRole("dialog").getByRole("button", { name: "Kapat" }).click();
   await page.getByRole("button", { name: "Taslağı kullan" }).click();
   await expect(page.getByLabel("Yanıt metni")).toHaveValue(/kart numarası/i);
-  await expect(customer.locator("#messages article")).toHaveCount(1);
+  await expect(customer.locator("#messages [data-from=agent]")).toHaveCount(0);
+  await expect(customer.locator("#messages [data-from=assistant]")).toHaveCount(1);
   await expect(customer.locator(".answer-facts,.try-answer")).toHaveCount(0);
   await page.getByRole("button", { name: "Gönder", exact: true }).click();
   await expect(customer.locator('#messages [data-from="agent"]')).toContainText(

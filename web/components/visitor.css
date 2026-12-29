@@ -661,3 +661,67 @@
     white-space: nowrap;
   }
 }
+
+.visitor-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 8px;
+  border-top: 1px solid var(--v-border);
+}
+.visitor-options .visitor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+}
+.visitor-log article[data-from="assistant"] small {
+  color: #6547c1;
+}
+.visitor-log article[data-from="assistant"] p {
+  border-color: #e3def8;
+}
+.visitor-thread .visitor-log {
+  min-height: 0;
+}
+.visitor-thread > #status {
+  line-height: 1.4;
+}
+
+/* Interactive sample orders in the private playground. */
+.try-shop,.try-orders button,.try-progress,.try-hybrid {
+ display:flex;align-items:center;gap:12px;
+}
+.try-shop,.try-orders button {
+ width:100%; text-align:left; border-radius:14px;padding:14px 16px; font-size:14px;
+}
+.try-shop {
+ background:#efebff;color:#5135bb;border:1px solid #e3dbff;margin-bottom:12px;
+}
+.try-shop:hover {background:#e8e2ff;}
+.try-shop>svg:last-child{margin-left:auto}
+.try-shop strong,.try-orders strong {font-weight:620;}
+.try-shop small,.try-orders small {display:block;font-size:12px;margin-top:3px;color:#5b587d;}
+.try-orders {display:grid;gap:10px;margin:16px 0;}
+.try-orders button {border:1px solid #e1e3eb; justify-content:space-between;background:#fff;}
+.try-orders button:hover {border-color:#a796f8;background:#fbfaff}
+.try-orders button span:last-child {text-align:right;flex-shrink:0;}
+.try-orders button span:last-child small {color:#6547c9;}
+.try-hybrid{justify-content:center;gap:6px;font-size:12px;margin:1px auto 3px;color:#48368b;cursor:pointer;}
+.try-hybrid input {accent-color:#6547c9;width:14px;height:14px;}
+.try-progress {font-size:12px;color:#5c567c;flex-wrap:wrap;}
+.try-progress button {color:#6145c9;text-decoration:underline;text-underline-offset:3px;}
+.try-meta {display:block;margin-top:6px;font-size:11px;font-weight:500;color:#64589d;}
+.try-panel .visitor-chip:hover {border-color:#b9adf4;}
+@media(max-width:560px) {
+ .try-shop {padding:10px 12px; margin-bottom:8px}
+ .try-panel .visitor-head{gap:6px;padding-inline:12px}
+ .try-panel .visitor-mode{font-size:11px}
+ .try-panel .visitor-identity strong{font-size:14px}
+ .try-panel .try-new {padding-inline:8px;font-size:11px;gap:4px}
+ .try-panel .visitor-symbol {display:none}
+ .try-privacy {line-height:1.4}
+ .try-orders button {font-size:13px;padding:12px}
+}

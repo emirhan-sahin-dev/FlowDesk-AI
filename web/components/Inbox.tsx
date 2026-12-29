@@ -223,7 +223,7 @@ export default function InboxView(p: Props) {
                   {t.unread && <i />}
                 </div>
                 <div className="truncate excerpt">
-                  {last(t).from === "agent" ? "Siz: " : ""}
+                  {last(t).automated ? "Asistan · " : last(t).from === "agent" ? "Siz: " : ""}
                   {last(t).body}
                 </div>
               </div>
@@ -665,7 +665,7 @@ function Conversation({
                 </button>
                 <small>
                   {ai.model === "local" ? "Yerel asistan" : "AI asistan"} ·
-                  Göndermeden önce kontrol edin
+                  {ai.sent ? "Asistan bu yanıtı gönderdi." : "Göndermeden önce kontrol edin"}
                 </small>
               </section>
             </>

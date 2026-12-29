@@ -2,7 +2,12 @@
 
 ## Asistanla doğrudan sohbet et
 
-[AI ile dene](https://flowdesk-ai-demo.netlify.app/#try) bağlantısını aç. Buradaki mesajlar yalnızca açık sekmede tutulur ve temsilcinin gelen kutusuna düşmez. Yeni sohbet başlattığında deneme geçmişi temizlenir. Gerçek iletişim veya ödeme bilgilerini yazma.
+[AI ile dene](https://flowdesk-ai-demo.netlify.app/#try) bağlantısını aç. Bu deneme temsilcinin gelen kutusunda kayıt açmaz. **Yeni sohbet** ile sekmedeki deneme geçmişini ve örnek sipariş işlemlerini temizleyebilirsin. Yalnızca hayalî bilgiler kullan.
+
+**Karmaşık sorularda OpenAI desteği** canlı sayfada başlangıçta açık. Uygun sorular, önceki en fazla üç müşteri sorusuyla birlikte Netlify üzerinden OpenAI’a iletilebilir. Bunu kapatırsan yanıtlar cihazında hazırlanır. Tüm ziyaretçiler için ortak sınır Türkiye saatiyle günde 20, ayda 150 denemedir. Sınır dolarsa veya hizmete ulaşılamazsa yerel asistan devam eder.
+
+- **Örnek siparişlerim** bölümünde **Lina keten kırlent** ürününü seç. “Kaç günüm kaldı?” diye sor. **İade kodu oluştur** seçeneğini dene. Onay verirsen örnek bir kod oluşur. **Param ne zaman yatar?** ile devam et. Bu işlemler sadece demoda geçerli.
+- **Ada duvar rafı** ürününde son kargo hareketini sor. **Mira masa lambası** için iptal talebi oluşturup talebin onay beklediğini kontrol et. Örnek siparişler cihazda işlenir.
 
 - **Kayıp kargo** seçeneğini dene. Ardından “Komşularıma da sordum, bulamadım” yaz. Asistanın teslimat kaydını kontrol etmeyi önermesini bekle.
 - “Kargo ücreti nedir?” diye sor. Ardından “Sepetim 850 TL” ve “Peki ya 1.200 TL?” yaz. Bilgi bankasındaki ücretsiz kargo sınırını nasıl uyguladığını incele.
@@ -15,11 +20,11 @@
 
 İnteraktif demoyu masaüstünde aç. Mobilde sol üstteki menüyü kullan. Demoda örnek mağaza, 10 talep ve 11 bilgi bankası belgesi var. Sadece örnek bilgiler kullan.
 
-1. **Müşteri ekranı** bağlantısını aç. Yeni sekmede Deniz Kaya adına bir iade sorusu hazır gelir. **Görüşmeyi başlat** düğmesine bas.
+1. **Müşteri ekranı** bağlantısını aç. Yeni sekmede Deniz Kaya adına bir iade sorusu hazır gelir. **Görüşmeyi başlat** düğmesine bas. Yerel asistanın yanıtından sonra “9 gün önce geldi” yaz. **Sorunum çözüldü** ile görüşmeyi kapatabilir veya **Temsilciye bağlan** ile otomatik yanıtları durdurabilirsin. Bu demoda temsilci rolünü diğer sekmede sen üstlenirsin.
 2. Önceki sekmede **Gelen kutusu** listesinin en üstündeki Deniz Kaya kaydını aç. Sağdaki **AI Asistan** bölümünde öneri ve kaynak gösterilir. Dar ekranlarda **AI asistan** düğmesine dokun.
 3. **İptal ve iade koşulları** belgesini aç. Önerideki 14 günlük sürenin mağaza belgesiyle eşleştiğini kontrol et.
 4. **İç not** sekmesinde ekibe bir not yaz. Müşteri ekranında görünmediğini kontrol et.
-5. **Taslağı kullan** düğmesine bas. Yanıtı düzenleyip **Gönder** düğmesine bas. Yanıtın müşteri sekmesine geldiğini kontrol et.
+5. Temsilciye geçtikten sonra gerekirse **Taslağı kullan** düğmesine bas. Yanıtı düzenleyip **Gönder** düğmesine bas. Yanıtın müşteri sekmesine geldiğini kontrol et.
 6. **Çöz** düğmesine bas. Müşteri sekmesinden yeni bir soru gönder. Talep tekrar açılır.
 
 Tarayıcı demosu sekmeler arasında aynı cihazın yerel depolamasını kullanır. Gizli pencere veya farklı tarayıcı ayrı veri tutar. Dosyayı doğrudan açtığında sekmelerin eşleşmediği bir tarayıcı kullanıyorsan paneldeki **Müşteri mesajı** ile örnek bir gelen mesaj ekleyebilirsin. Sol altta hesap menüsünden **Demoyu sıfırla** seçeneği örnek verileri geri yükler.

@@ -1,12 +1,12 @@
 # FlowDesk AI
 
-**A Turkish customer support desk with source-backed drafts and human approval.**
+**A Turkish support desk with self-service chat, source-backed answers and human review.**
 
 [**Chat with the assistant**](https://flowdesk-ai-demo.netlify.app/#try) · [**Explore the support desk**](https://flowdesk-ai-demo.netlify.app/) · [Customer chat](https://flowdesk-ai-demo.netlify.app/#customer)
 
 Built by [Emirhan Şahin](https://github.com/emirhan-sahin-dev) with AI-assisted development.
 
-A customer asks how long they have to return a product. FlowDesk opens a ticket, retrieves the relevant store policy and suggests a reply. The operator can open the source, change the wording, add a private note and send the final answer. The customer sees the answer in a separate chat window.
+A shopper received a cushion nine days ago. Can they still return it? In the demo, FlowDesk works out that five days remain, shows the store policy and asks for confirmation before creating a sample return code. When a customer needs a person, the support desk keeps the conversation together so an operator can pick up where the assistant left off.
 
 [Download the offline demo](docs/FlowDesk-Demo.zip?raw=true) · [Watch the 24-second walkthrough](docs/FlowDesk-AI.mp4) · [Türkçe kullanım kılavuzu](docs/KULLANIM.md) · [Integration guide](docs/integrations.md) · [Test notes](docs/verification.md)
 
@@ -16,7 +16,17 @@ A customer asks how long they have to return a product. FlowDesk opens a ticket,
 
 Start with **“Kargom teslim edildi görünüyor ama bana ulaşmadı.”** Then follow up with **“Komşularıma da sordum, bulamadım.”** The assistant uses the previous turn to move from an initial check to the next step. Expand a source under the reply to see the store policy.
 
-The public playground runs on your device and keeps its trial messages in the current tab. It uses a Turkish intent classifier trained on 333 synthetic examples, 11 editable store documents and a dialogue planner. The support desk separately saves example tickets in this browser. Use fictional information. See the [training code, results and limits](model/README.md).
+- **Explore a purchase.** Open **Örnek siparişlerim** and select **Lina keten kırlent**. Ask for a return code, confirm, then ask when the refund arrives. The three fictional orders only change in this tab. No money moves.
+- **Check the arithmetic.** Ask “Sepetim 850 TL. Ücretsiz kargo için ne kadar eksik?” Then add “150 TL daha eklersem?” The demo store offers free shipping above 1,000 TL, so one kuruş still separates the new total from free shipping.
+- **Try the handoff.** Open [customer chat](https://flowdesk-ai-demo.netlify.app/#customer) and the [inbox](https://flowdesk-ai-demo.netlify.app/) in two tabs of the same browser. Ask about a duplicate payment. A pending authorization and two settled charges lead to different next steps. Selecting **Temsilciye bağlan** pauses automatic replies. You play the agent in the second tab.
+
+### How the browser demo answers
+
+A [Turkish classifier](model/README.md) trained on 333 synthetic examples, 11 store documents and a dialogue planner handle common questions on the device. The playground keeps turns in tab memory. The simulated inbox and customer chat use browser storage. Use fictional information throughout.
+
+On the hosted **AI ile dene** page, **Karmaşık sorularda OpenAI desteği** is enabled by default. Switch it off for local processing. Eligible questions can travel through a Netlify Function to OpenAI with up to three previous customer questions and public store policies. The function has no access to the operator inbox. Filters for sensitive text are best effort. The sample orders, customer chat, modified knowledge base and offline ZIP use the local engine.
+
+The gateway is limited to 20 attempts per day and 150 per calendar month across all visitors, using Istanbul time. Netlify Blobs keeps conditional slot markers. Attempts can consume a slot even when generation fails. If the quota is full, storage is unavailable, or a reply fails validation, the browser uses its local answer. See [hosting](hosting/README.md) for build steps and limitations.
 
 ## Open the demo without installing anything
 
@@ -109,9 +119,9 @@ flowchart TD
 
 ### How drafts are grounded
 
-The local engine ranks overlapping passages and extracts a relevant sentence. The browser build combines a trained intent classifier with a TypeScript dialogue planner and passage retrieval. It distinguishes elapsed return time from refund processing and can calculate the shipping threshold in kuruş. The optional provider path can re-rank evidence using embeddings and asks the model for a typed response. Unknown source IDs and invalid responses trigger the local fallback. Visitor messages always use local drafting until a signed-in operator requests another analysis.
+The local engine ranks overlapping passages and extracts a relevant sentence. The browser build combines a trained intent classifier with a TypeScript dialogue planner and passage retrieval. It distinguishes elapsed return time from refund processing and can calculate the shipping threshold in kuruş. The optional provider path can re-rank evidence using embeddings and asks the model for a typed response. Unknown source IDs and invalid responses trigger the local fallback. In the FastAPI application, visitor messages use local drafting until a signed-in operator requests another analysis.
 
-Orders arrive as trusted webhook metadata or demo fixtures. The model can read the current ticket's linked order, never an arbitrary order supplied by a visitor. No assistant action cancels an order, issues a refund or sends a draft. The built-in web chat delivers operator replies. WhatsApp, Instagram and email are channel labels until an external provider is connected.
+In the server application, orders arrive as trusted webhook metadata or demo fixtures. The model can read the current ticket's linked order, never an arbitrary order supplied by a visitor. A signed-in operator must review and send each server draft. The assistant has no access to a real cancellation or payment system. The built-in web chat delivers operator replies. WhatsApp, Instagram and email are channel labels until an external provider is connected.
 
 See [docs/integrations.md](docs/integrations.md) for provider settings, information handling, MCP commands and the [n8n](integrations/flowdesk-n8n.json) and [Postman](integrations/FlowDesk.postman_collection.json) imports.
 

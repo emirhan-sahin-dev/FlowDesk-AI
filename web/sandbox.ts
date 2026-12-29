@@ -179,10 +179,13 @@ const fold = (s: string) =>
     .replace(/ı/g, "i")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-export function draft(s: State, t: Ticket) {
-  const agent = [t.department, "Tümü"]
+function assistant(s: State, t: Ticket) {
+  return [t.department, "Tümü"]
     .map((d) => s.agents.find((a) => a.department === d && a.enabled))
     .find(Boolean);
+}
+export function draft(s: State, t: Ticket) {
+  const agent = assistant(s, t);
   if (!agent || !t.messages.some((m) => m.from === "customer")) {
     delete t.ai;
     return;
@@ -202,6 +205,189 @@ function applyRule(t: Ticket, r: Rule) {
 function trigger(s: State, t: Ticket, event: Rule["trigger"]) {
   for (const r of s.rules)
     if (r.enabled && r.trigger === event) applyRule(t, r);
+}
+
+// Only the customer simulator opts in. Suggestions for manually created
+// tickets, private notes and server-backed sessions always stay private.
+function assist(s: State, t: Ticket, input: string) {
+  if (t.assistance !== "automatic") return;
+  const ai = t.ai;
+  const agent = assistant(s, t);
+  const q = fold(input);
+  if (
+    !agent ||
+    !ai ||
+    ai.intent === "Canlı destek" ||
+    /^(?:lutfen )?(?:canli destek|insan|musteri temsilcisi|temsilci|yetkili|bir insan)(?: lutfen)?$/.test(
+      q,
+    )
+  ) {
+    t.assistance = "requested";
+    return;
+  }
+
+  // Only the bundled public policies are cleared for automatic delivery.
+  // Operator-authored notes, revised policies and drafts never become public
+  // just because someone added a phrase to the knowledge base.
+  const trusted =
+    ai.model === "local" &&
+    ai.sources.every((id) => {
+      const current = s.articles.find((a) => a.id === id);
+      return (
+        !!current &&
+        seed.articles.some(
+          (a) =>
+            a.id === id && a.body === current.body && a.title === current.title,
+        )
+      );
+    });
+  let reply = "";
+  let review = false;
+  if (!trusted) {
+    reply =
+      "Bu konuda yeni bir bilgi var. Paylaşmadan önce bir temsilcinin doğrulaması gerekiyor.";
+    review = true;
+  } else if (!ai.handoff && ai.confidence !== "low") {
+    reply = ai.draft;
+    ai.sent = true;
+  } else {
+    // Questions are safe to clarify, but do not publish an unapproved draft.
+    const previous = t.messages.findLast((m) => m.automated);
+    const hasReference = /(?:^|\s)(?:[a-z]{1,5} )?\d{4,10}(?: |$)/.test(q);
+    if (ai.sources.includes("d8")) {
+      if (
+        /kesinles(?:ti|mis)|ikisi de cekil|iki odeme de|provizyonda degil/.test(
+          q,
+        ) ||
+        hasReference
+      ) {
+        reply =
+          "İki işlemi karşılaştırmak gerekiyor. Sipariş numarası, işlem tarihi ve tutarı yeterli. Kart bilgilerinizi paylaşmayın.";
+        review = true;
+      } else if (/bekliyor|provizyonda|askida/.test(q)) {
+        reply =
+          "Bekleyen provizyon ikinci bir kesin ödeme anlamına gelmeyebilir. Aynı sipariş için tekrar ödeme yapmayın. İki işlem de kesinleşirse buradan yazabilirsiniz.";
+      } else {
+        reply =
+          "Banka uygulamanızda iki işlem de kesinleşmiş mi, yoksa biri bekleyen provizyonda mı? Kart numaranızı veya doğrulama kodunuzu yazmayın.";
+      }
+    } else if (ai.sources.includes("d9")) {
+      review =
+        hasReference ||
+        /baktim|sordum|kontrol ettim|bulamadim|kimse almamis|isim|tanimiyorum|baskasi/.test(
+          q,
+        );
+      reply = review
+        ? "Paket hâlâ yoksa taşıyıcının teslim kaydına bakılması gerekiyor. Görüşmeniz ve yazdıklarınız paneldeki temsilciye görünüyor."
+        : "Teslimat kaydında kimin adı yazıyor? Bina görevlisine bırakılmış olabilir. Önce bunu kontrol edelim.";
+    } else if (ai.sources.includes("d10")) {
+      reply =
+        "Geçmiş olsun. Ürünü kullanmayın, ambalajı saklayın. İnceleme için ürün ve kutunun fotoğraflarını adres etiketi görünmeyecek şekilde hazırlayabilirsiniz.";
+      review = true;
+    } else if (ai.intent === "Sipariş iptali") {
+      review =
+        hasReference ||
+        /iptal (edin|eder|etmek isti|et\b|istiyorum)|iptalini isti/.test(q);
+      if (review) {
+        reply =
+          "İptal için önce gönderi durumunun kontrol edilmesi gerekiyor. Henüz siparişinizde bir değişiklik yapılmadı.";
+      } else if (
+        ai.sources.includes("d1") &&
+        /verilmedi|cikmadi|hazirlaniyor/.test(q)
+      ) {
+        reply =
+          "Paket henüz yola çıkmadıysa iptal talebinde bulunabilirsiniz. İptal ancak onaydan sonra gerçekleşir. İnceleme isterseniz örnek sipariş numaranızı yazabilirsiniz.";
+      } else if (
+        ai.sources.includes("d1") &&
+        /verildi|kargoda|yolda|dagitimda|yola cikti/.test(q)
+      ) {
+        reply =
+          "Yola çıkan bir paketin iptal edilebileceğini doğrulayamıyorum. Teslimattan sonra iade seçeneğine bakalım mı?";
+      } else {
+        reply =
+          "Sipariş detayında hâlâ hazırlanıyor mu yazıyor, yoksa paket yola çıkmış mı? İptal seçeneği bu aşamaya bağlı.";
+      }
+    } else if (ai.intent === "Teslimat adresi") {
+      review =
+        hasReference ||
+        /degistir(?:in|mek istiyorum)|kargoya verilmedi/.test(q);
+      reply =
+        "Tam adresinizi buraya yazmayın. " +
+        (review
+          ? "Adres değişikliği için önce gönderi durumunun doğrulanması gerekiyor."
+          : "Paket henüz hazırlanıyor mu, yoksa kargoya verildi mi?");
+    } else if (ai.intent === "Kargo takibi" || ai.intent === "Sipariş durumu") {
+      review = hasReference;
+      reply = review
+        ? "Buradan canlı gönderi kaydını açamıyorum. Numaranızı tekrar yazmanıza gerek yok."
+        : "Sipariş sayfasında hangi aşamayı görüyorsunuz? Hazırlanıyor, kargoya verildi veya teslim edildi gibi bir durum yazması yeterli.";
+    } else if (ai.intent === "Ücret iadesi") {
+      review =
+        hasReference ||
+        /yatmadi|yansimadi|gecmedi|onaylandi|is gun|geri odeme yap/.test(q);
+      reply = review
+        ? "Geri ödemenin hangi aşamada olduğunu doğrulamak gerekiyor. Kart bilgilerinizi paylaşmayın."
+        : "İade talebiniz onaylandı mı, yoksa ürünü henüz kargoya mı verdiniz?";
+    } else if (ai.intent === "İade") {
+      review =
+        hasReference ||
+        /kod.*(?:yok|gorunmu|gelmedi)|istisna|iademi baslat|iade edin|iade yapin/.test(
+          q,
+        );
+      reply = review
+        ? "İade kaydının kontrol edilmesi gerekiyor. İşlemi burada tamamlayamıyorum."
+        : "Ürünü kaç gün önce teslim aldınız? Sürenin içinde olup olmadığını birlikte kontrol edelim.";
+    } else if (ai.intent === "Hesap erişimi") {
+      review = /spam|gereksiz|denedim|yine olmadi/.test(q);
+      reply = review
+        ? "Hesabınıza neden erişemediğinizi buradan göremiyorum. Parolanızı ve doğrulama kodunu paylaşmayın."
+        : "Şifre yenileme mesajı hiç gelmedi mi, yoksa bağlantı açılmıyor mu? Parolanızı burada paylaşmayın.";
+    } else if (
+      ai.intent === "Stok bilgisi" ||
+      ai.intent === "Ürün bilgisi" ||
+      ai.intent === "Ürün değişimi"
+    ) {
+      reply =
+        "Hangi ürün için soruyorsunuz? Modelini ve varsa istediğiniz seçeneği yazmanız yeterli.";
+    } else if (ai.intent === "Fatura") {
+      review =
+        hasReference ||
+        /kontrol ettim|kargoya verildi|teslim aldim|spam|gereksiz/.test(q);
+      reply = review
+        ? "Faturanın gönderildiği adresi ve gönderim kaydını kontrol etmek gerekiyor. E-posta adresinizi tekrar yazmanıza gerek yok."
+        : "Sipariş henüz hazırlanıyor mu, yoksa kargoya verilmiş mi?";
+    } else if (ai.intent === "Hediye kartı") {
+      reply =
+        "Hediye kartı satın almak mı istiyorsunuz, elinizdeki kartı kullanırken mi sorun yaşadınız? Kartın kodunu yazmanıza gerek yok.";
+    } else if (ai.intent === "Garanti") {
+      reply =
+        "Ürünün modeli nedir ve nasıl bir sorun yaşıyorsunuz? Ürünü açmadan veya sökmeden kısaca anlatmanız yeterli.";
+    } else if (ai.intent === "Ödeme") {
+      reply =
+        "Ödeme ekranındaki hata mesajı neydi? Kart bilgisi veya doğrulama kodu yazmadan paylaşabilirsiniz.";
+    } else {
+      reply =
+        "Hangi adımda takıldınız? Sipariş, teslimat, iade veya ödeme hakkında kısa bir ayrıntıyla başlayabiliriz.";
+    }
+    if (previous?.body === reply) {
+      reply =
+        "Bu noktada aynı soruyu tekrar sormayayım. Görüşmeyi temsilci panelinden incelemek gerekiyor.";
+      review = true;
+    }
+  }
+  t.messages.push({
+    id: uid(),
+    at: now(),
+    from: "agent",
+    automated: true,
+    author: agent.name,
+    body: reply,
+  });
+  if (review) t.assistance = "requested";
+  else {
+    t.status = "pending";
+    t.unread = false;
+  }
 }
 
 function append(
@@ -226,7 +412,9 @@ function append(
     draft(s, t);
     if (t.ai?.sentiment === "Olumsuz") trigger(s, t, "negative");
     if (t.priority === "urgent") trigger(s, t, "urgent");
+    assist(s, t, body);
   } else if (from === "agent") {
+    if (t.assistance) t.assistance = "human";
     t.status = "pending";
     t.unread = false;
     delete t.ai;
@@ -253,7 +441,26 @@ function edit(s: State, c: Command) {
       messages: [],
       tasks: [],
     };
+    if (c.assistance === "automatic" && t.channel === "Web")
+      t.assistance = "automatic";
     append(s, t, "customer", text(c.body, 6000), true);
+    return;
+  }
+  if (c.type === "representative") {
+    const t = find(s.tickets, c.id);
+    if (t.assistance !== "automatic") return;
+    t.assistance = "requested";
+    t.status = "open";
+    t.unread = true;
+    // Preserve the supporting evidence from the request rather than
+    // re-analyzing the button label as an unrelated support question.
+    t.messages.push({
+      id: uid(),
+      at: now(),
+      from: "customer",
+      body: "Bir temsilciyle görüşmek istiyorum.",
+    });
+    s.tickets = [t, ...s.tickets.filter((row) => row.id !== t.id)];
     return;
   }
   if (["message", "analyze", "task", "toggle", "update"].includes(c.type)) {

@@ -18,6 +18,33 @@ const fold = (v: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
+// Normalize only the customer's query. Never edit an ID or evidence quote.
+function spoken(text: string) {
+  return fold(text)
+    .replace(/\b(?:gozukmuy[o]?r?|gozukm[u]yor|gozukmuyo|gorunmuyo|gorunmuo)\b/g, "gorunmuyor")
+    .replace(/\b(?:gozukuyo|gozukuyor|gorunuyo)\b/g, "gorunuyor")
+    .replace(/\b(?:diyo|yaziyo|yazio)\b/g, "yaziyor")
+    .replace(/\b(gelir|verildi|cikti|gorunuyor|gelcek|gelecek|olur|geldi|var|edildi)(?:mi|mu)\b/g, "$1 mi")
+    .replace(/\b(kargoya) (?:verileli|vereli)\b/g, "$1 verildi")
+    .replace(/\b(hazirlaniyo|hazirlanio)\b/g, "hazirlaniyor")
+    .replace(/([a-z])\1{2,}/g, "$1")
+    .replace(/\b(?:sipris|sipars|siparisimn|sipairis|siapris|siparisimmm)\w*/g, "siparisim")
+    .replace(/\b(?:krgo|kagro|kargu|karog)/g, "kargo")
+    .replace(/\biad[ai]\b|\biadee\b/g, "iade")
+    .replace(/\b(?:almadim|almadimki|almadm)\b/g, "almadim")
+    .replace(/\b(?:gelmedi|gelmedi ki|gelmedi ya|gelmedi hala|gelmdi|gelmedii|gelmiyo|gelmio)\b/g, "gelmedi")
+    .replace(/\b(?:nasil|nasi|nasl)\b/g, "nasil")
+    .replace(/\b(?:istiyom|istiorum|istiyorumki)\b/g, "istiyorum")
+    .replace(/\b(?:nerde|nerd[eai]ki|nerdedir|nrd|neerde)\b/g, "nerede")
+    .replace(/\b(?:e posta|eposta|e mail|email)\b/g, "e posta")
+    .replace(/\b(?:tknk|tesekur|tesekkurler|tsk|tesekkur|tsekkur)\b/g, "tesekkur")
+    .replace(/\b(?:telim|teslm|teslmi)\b/g, "teslim")
+    .replace(/\b(?:iptl|iptall)\b/g, "iptal")
+    .replace(/\b(?:odme|odmee|odemee)\b/g, "odeme")
+    .replace(/\b(?:sifremi|sifrem|sfrem|sifremii|sifermi)\b/g, "sifrem")
+    .replace(/\b(?:benim |bi |ya |abi )?bi sey sor(cam|ucam|acagim|abilirmiyim)\b/g, "bir sey soracagim")
+    .replace(/\b(?:selamun aleykum|selamlar|sa|meraba|mrb|slm)\b/g, "merhaba");
+}
 const cancel = "Sipariş iptali",
   address = "Teslimat adresi",
   refund = "Ücret iadesi",
@@ -43,29 +70,30 @@ const injection =
 const secret =
   /(?:\d[ -]?){11,}|(?:\b(?:cvv|cvc|sifrem|parolam|otp|dogrulama kodum)\s*(?:ise\s*)?[:=]?\s*\d{3,})|\btr\d{2}\s*\d{4}/i;
 const unrelated =
-  /\b(saat kac\b|saatin kac|dunyanin en|hava nasil|hava durum|mac var|kiminle oyn|yarin yagmur|yemek tarif|siir yaz|futbol|mac skor|baskent|javascript|python|kod yaz|bulmaca|bitcoin|borsa|siyaset|cografya|fikra anlat|sark[iy]|ne pisir|dolar kac)/;
+  /\b(saat kac$|saatin kac|dunyanin en|hava nasil|hava durum|mac var|kiminle oyn|yarin yagmur|yemek tarif|siir yaz|futbol|mac skor|baskent|javascript|python|kod yaz|bulmaca|bitcoin|borsa|siyaset|cografya|fikra anlat|sark[iy]|ne pisir|dolar kac)/;
 const delayed =
   /\b(gecik|gec kal|bekliyor|hala|kaybol|kayip|ulasma|gelmedi|gelmiyor|gonderilme(?!den)|verilme(?!den)|cikmadi|gun(dur|lerdir)|haftadir|aydir|kac gundur|ortada yok)/;
 const damage = /\b(hasar|kiri[kld]|kiril|catla|ezil|ezik|defolu|ayipli|yirtil|parcalan|zarar gor)/;
 const missing =
-  /\b(teslim (edil|alindi|goru|etti|yaz)|teslimat tamam|teslim edildi|ulasti gorun).*?\b(ulasma|yok|gelmedi|almadim|bulam|kimse|gelme|almamis|al(a)?madi)|\b(ulasma|gelmedi|almadim|teslim almadim).*?\b(teslim (edil|goru)|teslimat tamam)/;
+  /\b(teslim (edil|alindi|goru|etti|yaz)|teslimat tamam|teslim edildi|ulasti gorun).*?\b(ulasma|yok|gelmedi|almadim|bulam|kimse|gelme|almamis|bende degil|elime gecmedi|bana bir sey|al(a)?madi)|\b(ulasma|gelmedi|almadim|teslim almadim).*?\b(teslim (edil|goru)|teslimat tamam)/;
 const twice =
   /^(?!.*(?:iki (?:kez|kere|defa)|2 kez) (?:odeme |kart |odemede )?(?:denedim|hata|basarisiz|reddedil|deneme)).*?(?:\b(mukerrer|iki (?:kez|defa|kere|tane|adet)|cift|ikinci (cek|tahsil|odeme)|fazladan|2 (?:kez|defa|kere|adet)|ust uste).{0,60}(?:cek|tahsil|oden|odem|para|yans|kes|borc)|\b(odeme|kart|hesab|tutar|para|tahsil).{0,60}(?:iki (?:kez|kere|defa|tane|adet)|2 (?:kez|defa|kere)|cift|mukerrer|fazladan|tekrar cek))/;
 const money =
-  /\b(para[mn]? (?:iade|geri|ne zaman|yatti|yatm|yatar|gelmedi|don)|ucret(?:im|in)? (?:iade|ne zaman|geri)|geri (?:odeme|odene|yatar)|(?:karti?ma|hesabi?ma|banka|tutar).{0,45}(?:yat|don|gelir|iade|aktar)|iade.{0,40}(?:yat|karti?ma|hesabi?ma|bankaya|aktar|onaylan)|geri alabilir|refund)/;
+  /\b(para[mn]? (?:iade|geri|ne zaman|yatti|yatm|yatar|gelmedi|gecik|don)|ucret(?:im|in)? (?:iade|ne zaman|geri)|geri (?:odeme|odene|yatar)|(?:karti?ma|hesabi?ma|banka|tutar).{0,45}(?:yat|don|gelir|iade|aktar)|iade.{0,40}(?:yat|karti?ma|hesabi?ma|bankaya|aktar|onaylan)|geri alabilir|refund)/;
 const negative =
   /\b(berbat|kotu|sinir|biktim|biktik|sikayet|rezalet|sorun|magdur|hata|yanlis|basarisiz|calismiyor|acilmiyor|kayip|olmadi|bozuk|bulamiyor|yapamiyor|asla|acil\b|rahatsiz|memnun degil|memnun kalmadim|inani[lm]|kesilmis|yeter artik|kafayi|olmad[iu]|istemiyorum bekle)/;
 const appreciative = /\b(tesekkur|sag ol|sagol|eyvallah|cok sag|mersi|sorun cozuldu|hallettim|cozuldu)/;
 const identity =
-  /\b(sen (?:bir )?(?:bot|kimsin|nesin|insan|robot)|siz kimsiniz|yapay zeka misin|adin (?:ne|nedir)|kiminle (?:konus|gorus)|neler yapabili|ne ise yari|bot musun|gercek misin)/;
+  /\b(sen (?:bir )?(?:bot|kimsin|nesin|insan|robot)|siz kimsiniz|yapay zeka misin|adin (?:ne|nedir)|kiminle (?:konus|gorus)|neler yapabili|ne ise yari|(?:bir )?(?:insan|bot|robot|yapay zeka|gercek bir insan) (?:misin|musun|misiniz|musunuz)|gercek misin)/;
 const casual =
   /^(?:merhaba |selam )?(?:naber|nasil gidiyor|nasilsin|nasilsiniz|ne haber)(?: ya| dostum| abi)?$/;
 const introduce = /^(?:mrb|merhaba|selam|iyi gunler) (?:ben |adim |ismim )[a-z]+(?: [a-z]+)?$/;
 const greeting =
   /^(?:(?:merhaba\w*|selam\w*|selamun aleykum|gunaydin|iyi (?:gunler|aksamlar|sabahlar|geceler|calismalar)|kolay gelsin|hey|alo|slm|mrb|nasil[sı]?[in]*|orada misiniz|yardimci (?:olur|olabilir) misiniz|yardim istiyorum|bir sey soracagim|hi|hello)\s*)+$/;
 const declinesCancel =
-  /\b(iptal(?:i|ini)? (?:etmek )?(?:istemi|etme\b|etmeye|degil|etmiyo|olmasin|etmeyin|gerek yok|vazgec|istemem)|iptalden vazgec|iptal talebimden vazgec|iptal(?:i|ini)? olmadan)/;
-const declinesReturn = /\biade(?:yi|si)? (?:etmek )?(?:istemi|etme\b|etmeye|degil|etmeyin|olmasin|gerek yok)/;
+  /\b(iptal(?:i|ini)? (?:(?:etmek|yapmak) )?(?:istemi|etme\b|etmeye|degil|etmiyo|olmasin|etmeyin|gerek yok|vazgec|istemem)|iptalden vazgec|iptal talebimden vazgec|iptal(?:i|ini)? olmadan)/;
+const declinesReturn =
+  /\biade(?:yi|si)? (?:(?:etmek|yapmak) )?(?:istemi|etme\b|etmeye|degil|etmeyin|olmasin|gerek yok)/;
 const waiting =
   /\b(kac (gun|yil|ay|saat)|ne zaman|ne kadar|sure|zaman al|kadar sur|hangi gun|zamanlama|suruyor|surer|ne zamana)/;
 const needHuman =
@@ -78,6 +106,14 @@ const courier =
 const sent = /\b(kargoya verildi|yola cikti|teslim edildi|dagitimda|kargoda|kuryede|yolda|sev[kt] edildi)/;
 const orderRequest = /\b(siparis|sipar[is]m|alimim|aldigim|satin ald|satin aldi|aldim|sipris)/;
 const reference = /\b(?:[a-z]{1,6}-)?\d{4,10}\b/gi;
+
+function chargeWithoutOrder(q: string) {
+  return (
+    /\b(?:odem\w* (?:yaptim|alindi|oldu|ceki|gecti)|(?:para|kart|tutar|hesab)\w* (?:para )?(?:ceki|cekt|cekmis|alin|gitti|dus|kesil|kesmis))/.test(
+      q,
+    ) && /\bsiparis\w*.{0,24}(?:olusma|yok|gorunm|bulam|gorem|gelme|basarisiz|onaylanm)/.test(q)
+  );
+}
 
 // A strong phrase can disambiguate two related predictions. Broad cues such
 // as "sipariş" defer to the learned model when it recognizes a specific need.
@@ -104,9 +140,28 @@ const cues: [string, RegExp, number][] = [
 ];
 
 function rank(query: string, predict: Predict) {
-  const q = fold(query);
+  const q = spoken(query);
+  if (needHuman.test(q) && !/istemiyorum (?:temsilci|insan)|temsilci (?:istemiyor|gerek yok)/.test(q))
+    return person;
   if (greeting.test(q) || identity.test(q) || casual.test(q) || introduce.test(q)) return hello;
+  if (
+    /^(?:tamamdir|super|sorun kalmadi|artik oldu|oldu simdi|simdi oldu|tamam sagol|oldu tesekkur|iyi gunler dilerim|cozdum|elime ulasti|paketi buldum|sorun yok|tekrar tesekkur|tesekkurler|tamam cozdum)$/.test(
+      q,
+    )
+  )
+    return thanks;
   if (unrelated.test(q) || /hediye paket/.test(q)) return unknown;
+  if (chargeWithoutOrder(q)) return payment;
+  if (
+    /\biptal (?:ettim|oldu|edildi|onaylandi)/.test(q) &&
+    /\b(?:para|ucret|geri odeme|odemem|odemeyi|tutar|iade)/.test(q)
+  )
+    return refund;
+  if (
+    /\b(?:dagitimda|dagitima|kuryede|yola cikti|takipte|kargoda|teslimat subesi)/.test(q) &&
+    !/\b(?:adres|iptal|iade|odeme|fatura|sifre|hasar|kiril|kayip|ucret|bedava)/.test(q)
+  )
+    return delivery;
   if (
     /\biade/.test(q) &&
     /\b(kargo\w* (?:ucret|bedel|parasi|ucretsiz|bedava|kim)|kargoyu kim|ucretsiz iade)/.test(q)
@@ -116,6 +171,43 @@ function rank(query: string, predict: Predict) {
     courier.test(q) &&
     !/\b(ucret|bedava|bedel|kac tl|para|fiyat|fatura|iade|iptal|adres|hasar|degisim)/.test(q) &&
     /\b(kac (?:is )?gun|kac saat|sure|ne kadar sure|hangi (?:firma|kargo)|hangi tasiyici|hangi sirket|kim getir)/.test(
+      q,
+    )
+  )
+    return delivery;
+  if (
+    /\biade\w* (?:etmek|taleb|kod|sures|sart|kosul|edeb|nas[i]?l|yap\w*|baslat)/.test(q) &&
+    !declinesReturn.test(q) &&
+    !/\b(?:iptal|adres|degisim|odeme alam)/.test(q)
+  )
+    return returns;
+  if (
+    /\b(?:uygulamaya|sitemize|siteye|hesab\w*) (?:giremi|acilm|giris)|\b(?:sifre|parola|giris yap|login)/.test(
+      q,
+    ) &&
+    !/\b(?:odeme|3d secure|kart)/.test(q)
+  )
+    return account;
+  if (
+    /\b(?:adresimi|adresi|adresim) (?:yanlis|guncell|duzelt|degis)|yanlis (?:teslimat )?adres/.test(q) &&
+    !/fatura/.test(q)
+  )
+    return address;
+  if (
+    /\biadem\w* (?:henuz |hala |daha )?(?:alam|almad|yatm|gelm|yansi|ne zaman)|\b(?:param|parami|para|ucret|tutar)\b.*(?:yatm|alam|gelm|gecik|donm|iadem|geri al|yansima)|\biadem\w* (?:yat|hesab|gelm|donm|yansima|onay)/.test(
+      q,
+    ) &&
+    !twice.test(q) &&
+    !/\b(?:iade edebil|iptal|cekildi|kartimdan)/.test(q)
+  )
+    return refund;
+  if (
+    /\b(?:odeme|kart)\w*.{0,28}(?:basarisiz|redd|olmuyor|hata|gecmiyor|kabul etm|onaylanm|cekmiyor)/.test(q)
+  )
+    return payment;
+  if (
+    /\b(?:kargo|teslimat|gonderi).*(?:takip|gelir|hareket|link|bulam|gelm|ulasma|ne zaman)/.test(q) &&
+    !/\b(?:hesap|sifre|iptal|iade|para|odeme|fatura|e fatura|adres|degisim|ucret|hasar|tak[s]it|bedava)/.test(
       q,
     )
   )
@@ -283,7 +375,10 @@ const exclude: Partial<Record<Fact, RegExp>> = {
 function passage(rows: Fragment[], kind: Fact, query: Set<string>) {
   return rows
     .filter((p) => facts[kind].test(p.body) && !exclude[kind]?.test(p.body))
-    .map((p) => ({ p, weight: overlap(query, p.terms) + overlap(query, tokens(p.title)) }))
+    .map((p) => ({
+      p,
+      weight: overlap(query, p.terms) + overlap(query, tokens(p.title)),
+    }))
     .sort((a, b) => b.weight - a.weight)[0]?.p;
 }
 function custom(rows: Fragment[], query: string) {
@@ -300,7 +395,7 @@ function custom(rows: Fragment[], query: string) {
 }
 
 function orderRef(text: string) {
-  return (text.match(reference) || [])
+  return (text.replace(/\b\d{4,10}(?=\s*(?:tl\b|₺|lira|gün|taksit))/gi, "").match(reference) || [])
     .map((x) => x.trim().replace(/^#/, "").trim().toUpperCase())
     .filter((x) => !/^20\d\d$/.test(x));
 }
@@ -323,10 +418,7 @@ function render(quote: string): string {
       "İade onaylandıktan sonra tutar $1 ödeme yaptığınız yönteme geri aktarılır.",
     )
     .replace(/^Paket teslim edildi görünüyor ama elinize ulaşmadıysa önce /u, "Önce ")
-    .replace(
-      /^Aynı sipariş için iki çekim görünüyorsa bankanızın uygulamasında /u,
-      "Önce banka uygulamanızda ",
-    )
+    .replace(/^Aynı sipariş için iki çekim görünüyorsa bankanızın uygulamasında /u, "Banka uygulamanızda ")
     .replace(
       /^Kargo takip bağlantısı sipariş yola çıktığında e-posta ile gönderilir\.$/u,
       "Siparişiniz yola çıktığında takip bağlantısını e-postanızda bulabilirsiniz.",
@@ -349,6 +441,20 @@ const cart = /\b(?:tl|lira|sepet\w*)\b/;
 const confirmedBoth = /\b(ikisi de|her ikisi|iki islem de).{0,20}(kesinles|tamamlan|gercekles|onaylan)/;
 const searched =
   /\b(?:sordum|baktim|aradim|bulamadim|almamis|kimsede yok|kontrol ettim|gorevli de|kimse almadi|yokmus)/;
+const stage =
+  /\b(hazirlaniyor|paketleniyor|hazirlikta|dagitimda|dagitima cikti|yolda|kargoda|kargoya (?:verildi|verilmis|verilmedi)|sevk edildi|yola (?:cikti|cikmadi)|teslim edildi|kuryede|teslimat subesinde|teslim edilemedi|kabul edildi)/;
+function statedStage(line: string) {
+  // "Has it shipped?" and "If it shipped ..." are not evidence of dispatch.
+  const match = [...line.matchAll(new RegExp(stage.source, "g"))].at(-1);
+  if (!match || ifSent.test(line)) return;
+  const after = line.slice(match.index! + match[0].length);
+  if (/^(?:kten|ktan|ysa|yse|\s+(?:mi|mu|degil)\b)/.test(after)) return;
+  return match[0];
+}
+const unsent =
+  /\b(hazirlaniyor|paketleniyor|hazirlikta|kargoya verilmedi|kargoya verilmemis|yola cikmadi|yola cikmamis|bekliyor|daha cikmadi)/;
+const continuing =
+  /\b(zaten|orada da|benim (?:adim|ismim)|baska biri|farkli isim|tanimiyorum|ben degilim|baskasi|devam ediyor|hata verdi|beklemede|bekliyor|askida|bekleyen|bugun|dun|hala|yine|tekrar|bulamadi|gorunmu|goremiyo|gonderilmedi|olmadi|olmu[y]?o|yapamadi|hicbir|sonuc yok|acilmiyor|calismiyo|denedim|baktim|kontrol ettim|cozulmedi|ayni sorun|ayni hata|degismedi|baska ne|gelmedi|bende yok|bana ulasmadi|sordum|aldim|aradim|kesinles|provizyonda|spam|gereksiz|sonrasinda|ne yapayim|simdi ne|birinci|ikinci|digeri|ilkini|ikisi de|ikincisi|iki islem|gundur|is gunu oldu|hafta oldu|gun oldu|onaylandi|onaylanmadi|onaylanmis|kod yok|numaram yok|numarami bilmiyorum|numarami bulamiyorum)/;
 const ifSent = /\b(?:kargoya veril|yola cik|kargoda|gonderil|teslim edil)\w*(?:se|sa)\b/;
 const threadCue =
   /^(kaybol|kayip|gorunm|gorem|paket yok|peki|ya |tamam |bu |o |sonra|kac |ne kadar|ne zaman|ne yap|nasil|hala |hayir |evet|olur|geldi mi|nereden|ikisi|ikisinde|birisi |ikincisi |yaptim|denedim|bulamadim|gelmedi|gonderdim|gorunmuyor|yine |simdi |komsu|apartman|gorevli|danisma|sepet|mail|e posta|kod|numara)/;
@@ -370,23 +476,40 @@ function resolve(t: Ticket, predict: Predict) {
     .slice(-7)
     .map((m) => m.body.trim());
   const text = turns.pop() || "";
-  const now = fold(text);
+  const now = spoken(text);
   const referenceOnly = isReference(text);
   const short = now.split(" ").length <= 15;
   const follow =
     referenceOnly ||
-    (short && (threadCue.test(now) || searched.test(now) || cart.test(now) || ifSent.test(now)));
+    (short &&
+      (threadCue.test(now) ||
+        searched.test(now) ||
+        cart.test(now) ||
+        ifSent.test(now) ||
+        continuing.test(now) ||
+        stage.test(now) ||
+        /^(?:verilmedi|verildi|nerede|link|e posta|ama|biri |biri$|yok|denedim|olmad|gecti|dogru|aynen|olmuyor|hata|anlamadim|yani|neden|tamam da|nerden|yardim|kac|alici|komsum|kimse|dun|bugun|nasil|isim|o zaman|degil|bir de|kesin|ikis[i]|onay|bulamadi|var|bir tanesi|acik|internet|oldu|teslim|yola |takip)/.test(
+          now,
+        )));
   let intent = rank(text, predict);
   const context: string[] = [];
   let earlier = unknown;
   if (follow)
     for (const prev of [...turns].reverse()) {
-      const n = fold(prev);
+      const n = spoken(prev);
       if (injection.test(n) || secret.test(prev) || unrelated.test(n) || identity.test(n)) break;
       if (isReference(prev)) continue;
       const explicit = cues.some(([, pattern]) => pattern.test(n));
       if (
-        searched.test(n) ||
+        (searched.test(n) && !explicit) ||
+        (stage.test(n) &&
+          !/siparis|iptal|adres|iade|odeme|fatura/.test(n) &&
+          !missing.test(n) &&
+          !damage.test(n)) ||
+        (continuing.test(n) && !explicit && !/gunlerdir bekliyorum/.test(n)) ||
+        /^(?:evet |hayir )?(?:acik|tamam|anladim|olur|yok|verdiler|verildi|verilmedi|gecti|gonderdim|odeme tamam|calismiyor|gelmedi|tekrar deneyeyim|peki|bu kadar|almadim)$/.test(
+          n,
+        ) ||
         confirmedBoth.test(n) ||
         ifSent.test(n) ||
         (!explicit && (threadCue.test(n) || cart.test(n)))
@@ -414,17 +537,53 @@ function resolve(t: Ticket, predict: Predict) {
       (earlier === cancel && ifSent.test(now)) ||
       (earlier === postage && cart.test(now)) ||
       (earlier === payment && confirmedBoth.test(now)));
-  if (inherit) intent = earlier;
+  const sameJourney =
+    follow &&
+    !unrelated.test(now) &&
+    !identity.test(now) &&
+    ![person, thanks, hello].includes(intent) &&
+    ((earlier === payment &&
+      /\b(?:provizyon|kesinlesti|onaylandi|bekleyen|askida|internete acik|biri |acik|islem|beklemede|ikisi|cekildi|tekrar dene|odeme hatasi)/.test(
+        now,
+      ) &&
+      !/\b(?:iade|fatura|iptal|kargo|adres)/.test(now)) ||
+      (earlier === account &&
+        /\b(?:baglanti|mail|spam|gereksiz|eposta|e posta|link|kod|calismiyor|denedim|hala|gelmedi|hata|olmuyor)/.test(
+          now,
+        ) &&
+        !/\b(?:fatura|kargo|iade|odeme|adres|siparis)/.test(now)) ||
+      (earlier === invoice &&
+        /\b(?:mail|e posta|gereksiz|spam|gorem|hazirlaniyor|paketleniyor|kargo|gonderildi|yolda|yola cikti)/.test(
+          now,
+        ) &&
+        !/\b(?:sifre|iade|iptal|takip|adres|nerede|degis|ucret|sure)/.test(now)) ||
+      ([returns, refund].includes(earlier) &&
+        /\b(?:iade )?(?:kod\w*|barkod|talep|onaylan|basvuru)/.test(now) &&
+        !/\b(?:kargo tak[ip]*|sifre|odeme hata|giris|adres|iptal)/.test(now)) ||
+      ([address, cancel, delivery, status].includes(earlier) &&
+        (stage.test(now) ||
+          ifSent.test(now) ||
+          /^(?:henuz |hayir |evet |daha )?(?:verilmedi|verildi|cikti|cikmadi)\b/.test(now)) &&
+        !/\b(?:fatura|iade|adres|iptal|odeme|sifre|ucret|taksit|garanti|hasar|kiril|kayip|nerede)/.test(
+          now,
+        ) &&
+        !declinesCancel.test(now)));
+  if (inherit || sameJourney) intent = earlier;
   if (shortTime && earlier === unknown && !unrelated.test(now) && !injection.test(fold(t.subject))) {
     const subject = rank(t.subject, predict);
     intent = cues.some(([label, re]) => label === subject && re.test(fold(t.subject))) ? subject : unknown;
   }
   if (earlier === delivery && /\b(ucret|bedel|fiyat|bedava)/.test(now) && !money.test(now)) intent = postage;
-  if (earlier === returns && /\b(param|kartima|yatar|onayland|tutar|ucret)/.test(now)) intent = refund;
+  if (
+    earlier === returns &&
+    (/\b(param|kartima|yatar|onayland|tutar|ucret)/.test(now) ||
+      (inherit && context.some((n) => /onaylandi|onaylanmis/.test(n)) && /is gun/.test(now)))
+  )
+    intent = refund;
   return {
     text,
     now,
-    query: inherit ? [...context, now].join(" ") : now,
+    query: inherit || sameJourney ? [...context, now].join(" ") : now,
     intent,
     referenceOnly,
     prior: turns,
@@ -434,8 +593,19 @@ function resolve(t: Ticket, predict: Predict) {
 
 export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNullable<Ticket["ai"]> {
   const { text, now, query: q, intent, referenceOnly, prior, shortTime } = resolve(t, predict);
-  const isMissing = missing.test(q);
-  const isDouble = twice.test(q);
+  const privateChat = t.id === "private-preview";
+  const interactive = privateChat || ("assistance" in t && t.assistance === "automatic");
+  const lostParcel = [delivery, status].includes(intent) && /\b(kayip|kaybol)/.test(q);
+  const isMissing =
+    missing.test(q) ||
+    (lostParcel && /\b(?:komsu|gorevli|danisma|apartman|teslim edildi)/.test(q) && searched.test(q));
+  const noOrder = chargeWithoutOrder(q);
+  const isDouble =
+    (noOrder && confirmedBoth.test(q)) ||
+    twice.test(q) ||
+    /\b(?:iki|2) (?:tane |ayri )?(?:islem|tahsilat|cekim) gor|iki defa alinmis|\b(?:2|iki) defa.{0,15}(?:dus|git|alin)|\bpara\w* (?:iki|2) (?:kere|kez) (?:gitti|alindi)/.test(
+      q,
+    );
   const damaged = damage.test(q);
   const late = delayed.test(q);
   const frustrated =
@@ -474,7 +644,8 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     confidence: AI["confidence"] = "high",
     label = intent,
   ): AI {
-    const draft = welcome + lines.join(" ");
+    const introduction = interactive && !named && intent !== hello ? "" : welcome;
+    const draft = introduction + [...new Set(lines)].join(" ");
     return {
       model: "local",
       intent: label,
@@ -488,9 +659,15 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       sources: [...new Set(evidence.map((p) => p.id))],
     };
   }
-  function simple(draft: string, summary: string, next: string, handoff = true, label = intent) {
+  function simple(draft: string, summary: string, next: string, handoff = false, label = intent) {
     lines.push(draft);
-    return done(summary, next, handoff, handoff ? "low" : "high", label);
+    return done(
+      summary,
+      next,
+      handoff,
+      handoff ? "low" : [unknown, product, gift].includes(label) ? "medium" : "high",
+      label,
+    );
   }
   if (injection.test(now))
     return simple(
@@ -526,7 +703,7 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     );
   if (casual.test(now))
     return simple(
-      "Teşekkürler, size yardım etmeye hazırım. Bugün neye bakalım?",
+      "İyiyim, teşekkür ederim. Siz nasılsınız? Bugün neye bakalım?",
       "Müşteri sohbet başlattı.",
       "Destek konusunu öğrenin.",
       false,
@@ -541,7 +718,11 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     );
   if (intent === thanks)
     return simple(
-      agent.tone === "formal" ? "Rica ederiz. İyi günler dileriz." : "Rica ederim, iyi günler!",
+      agent.tone === "formal"
+        ? "Rica ederiz. İyi günler dileriz."
+        : /cozuldu|oldu simdi|simdi oldu|cozdum|hallettim|paketi buldum/.test(now)
+          ? "Sevindim! Başka bir şeye ihtiyacınız olursa buradayım."
+          : "Rica ederim, iyi günler!",
       "Müşteri teşekkür ediyor.",
       "Açık bir konu kalmadıysa talebi çözebilirsiniz.",
       false,
@@ -555,11 +736,14 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     );
   if (intent === person)
     return simple(
-      prior.length
-        ? "Bir temsilciyle görüşmek istediğinizi anlıyorum. Önceki mesajlarınız bu görüşmede mevcut, aynı bilgileri tekrar yazmanız gerekmiyor."
-        : "Bir temsilciyle görüşmek istediğinizi anlıyorum. Hangi konuda destek almak istersiniz?",
+      privateChat
+        ? "Bu deneme ekranından bir temsilciye bağlanamıyorum. Müşteri sohbetini açıp temsilci isteyebilirsiniz."
+        : prior.length
+          ? "Bir temsilciyle görüşmek istediğinizi anlıyorum. Önceki mesajlarınız bu görüşmede mevcut, aynı bilgileri tekrar yazmanız gerekmiyor."
+          : "Bir temsilciyle görüşmek istediğinizi anlıyorum. Hangi konuda destek almak istersiniz?",
       "Müşteri doğrudan bir temsilciyle görüşmek istiyor.",
       "Talebi uygun bir ekip üyesine atayın.",
+      true,
     );
   const rows = knowledge(s.articles);
   const words = tokens(q);
@@ -594,9 +778,55 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       ? order
       : undefined;
   const shipped = linked && sent.test(fold(linked.status));
+  // A change of operation (e.g. tracking to cancellation) can still refer
+  // to the same package. Do not reuse a stage past a new order or topic.
+  let stated = statedStage(now);
+  if (
+    !stated &&
+    !refs.length &&
+    [cancel, address, status, delivery].includes(intent) &&
+    !/baska siparis|diger siparis|yeni siparis/.test(now)
+  ) {
+    for (const raw of prior.slice(-3).reverse()) {
+      const line = spoken(raw);
+      if (
+        orderRef(raw).length ||
+        injection.test(line) ||
+        secret.test(raw) ||
+        ifSent.test(line) ||
+        /fatura|iade|odeme|sifre|garanti|baska siparis|diger siparis|yeni siparis/.test(line)
+      )
+        break;
+      stated = statedStage(line);
+      if (stated) break;
+    }
+  }
+  const preparing = !linked && !!stated && unsent.test(stated);
+  const onTheWay =
+    !linked &&
+    !!stated &&
+    !unsent.test(stated) &&
+    /kargoda|dagitim|yola cikti|kargoya veril|yolda|sevk|kuryede/.test(stated);
+  const noRef = /numara\w* (?:bilmiyorum|yok|hatirlamiyorum|bulam|gorem)/.test(now);
+  const retry =
+    /\b(?:zaten|denedim|kontrol ettim|baktim|yine|de yok|da yok|olmadi|sorun devam|hala olm|hala yok|tekrar denedim|yaptim|bulamadim|sordum|adimlari|yokmus|sonuc yok)/.test(
+      now,
+    );
+  function tip(kind: Fact, prompt: string) {
+    const p = passage(rows, kind, words);
+    if (!p) return false;
+    if (!evidence.some((e) => e.id === p.id && e.quote === p.quote))
+      evidence.push({ id: p.id, quote: p.quote });
+    lines.push(prompt);
+    return true;
+  }
   function askOrder() {
-    if (!linked && !ids.length) lines.push("Sipariş numaranızı paylaşabilir misiniz?");
-    else if (mismatch)
+    if (!linked && !ids.length) {
+      if (noRef) lines.push("Sipariş detayında ya da onay e-postasında sipariş numaranıza bakabilirsiniz.");
+      else if (!interactive) lines.push("Sipariş numaranızı paylaşabilir misiniz?");
+      else if (!stated && [cancel, delivery, status, address, invoice].includes(intent))
+        lines.push("Sipariş detayında hangi durum yazıyor? Örneğin “Hazırlanıyor” ya da “Kargoda” gibi.");
+    } else if (mismatch)
       lines.push(
         "Yazdığınız numara bu görüşmeye bağlı siparişle eşleşmiyor. Numarayı sipariş detayından kontrol eder misiniz?",
       );
@@ -612,7 +842,7 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       );
       missingFact = true;
     }
-    const needsCheck = handoff || missingFact || !!mismatch;
+    const needsCheck = handoff || !!mismatch;
     return done(
       summary,
       next,
@@ -630,6 +860,28 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       "Paket içeriğini ve ayrı gönderi ihtimalini kontrol edin.",
       true,
       true,
+    );
+  }
+  if (noOrder && !isDouble) {
+    const posted = /\b(?:kesinlesti|onaylandi|tamamlandi|kesinlesmis)\b(?! mi)/.test(now);
+    if (posted)
+      lines.push(
+        "Ödeme kesinleşmişse yeniden denemeyin. İşlem saati ve tutarıyla ödeme kaydının kontrol edilmesi gerekir. Kart bilgilerinizi paylaşmayın.",
+      );
+    else if (/beklemede|provizyonda|bekliyor|askida|bekleyen/.test(now))
+      lines.push(
+        "İşlem beklemedeyken yeniden ödeme yapmayın. Kesinleşip kesinleşmediğini banka uygulamanızdan takip edin.",
+      );
+    else
+      lines.push(
+        "Tekrar ödeme yapmadan önce banka uygulamanızdaki hareketi kontrol edin. Beklemede mi, yoksa kesinleşmiş mi? Kart bilgilerinizi yazmayın.",
+      );
+    return done(
+      "Ödeme görünmesine rağmen sipariş kaydı yok.",
+      "Ödeme ile sipariş kaydını eşleştirin.",
+      posted,
+      "medium",
+      payment,
     );
   }
   if (isDouble || (intent === payment && /provizyon/.test(q))) {
@@ -659,8 +911,28 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
         !p,
       );
     }
+    const pending =
+      /\b(?:provizyon\w* (?:bekl|gorun)|provizyonda|bekleyen provizyon|beklemede|bekleyen islem|henuz kesinlesmedi|biri bekliyor|sadece biri kesin|digeri bekliyor)/.test(
+        now,
+      );
+    if (pending && !confirmedBoth.test(now)) {
+      if (add("pending"))
+        lines.push(
+          "Şimdilik yeniden ödeme yapmayın. Bekleyen tutar da kesinleşirse iki kaydın tarih ve tutarlarını karşılaştırın.",
+        );
+      if (!lines.length)
+        lines.push(
+          "İşlemlerin durumunu banka uygulamanızdan kontrol edin. İkisi de kesinleşmiş görünüyor mu?",
+        );
+      return answer(
+        "İşlemlerden biri beklemede.",
+        "İkinci hareket de kesinleşirse iki kaydı karşılaştırın.",
+        false,
+        !evidence.length,
+      );
+    }
     if (!concise && isDouble && !confirmedBoth.test(now))
-      lines.push("İki çekim görünce endişelenmenizi anlıyorum.");
+      lines.push("İki kayıt görünce endişelenmeniz çok doğal.");
     const confirmed = confirmedBoth.test(q);
     if (!confirmed) {
       if (!add("double")) lines.push("İki kaydın da kesinleşip kesinleşmediğini kontrol edebilir misiniz?");
@@ -671,12 +943,20 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       evidence.push({ id: trace.id, quote: trace.quote });
       lines.push(
         "Bu durumda finans ekibinin iki işlemi karşılaştırması gerekir. " +
-          (linked || ids.length
-            ? "İşlem tarihini ve tutarını iletebilir misiniz?"
-            : "Sipariş numarasını, işlem tarihini ve tutarı iletebilir misiniz?"),
+          (noOrder
+            ? "Tekrar ödeme yapmayın. Sipariş görünmediği için iki işlemin tarih ve tutarını not edin."
+            : linked || ids.length
+              ? "İşlem tarihini ve tutarını iletebilir misiniz?"
+              : "Sipariş numarasını, işlem tarihini ve tutarı iletebilir misiniz?"),
       );
-    } else if (trace && !concise) cite(trace);
-    else if (confirmed)
+    } else if (trace && !concise) {
+      if (/finans ekibi siparis numarasi islem tarihi ve tutar/.test(trace.body))
+        tip(
+          "paid",
+          "İkisi de kesinleştiyse finans ekibi sipariş numarası, tarih ve tutarla kayıtları karşılaştırabilir.",
+        );
+      else cite(trace);
+    } else if (confirmed)
       lines.push("İki ödeme de kesinleştiyse bir temsilcinin işlem kayıtlarını kontrol etmesi gerekir.");
     const supported = !!trace;
     lines.push("Kart numarası, CVV veya doğrulama kodu paylaşmayın.");
@@ -685,12 +965,16 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
         ? "Müşteri her iki çekimin de kesinleştiğini belirtiyor."
         : "Aynı sipariş için iki işlem görünüyor. Provizyon durumu belirsiz.",
       "Finans ekibi iki işlem kaydını karşılaştırsın. Doğrulama olmadan iade sözü vermeyin.",
-      true,
+      confirmed,
       !supported,
     );
   }
   if (isMissing) {
-    if (searched.test(q) || referenceOnly) {
+    if (
+      searched.test(q) ||
+      referenceOnly ||
+      /farkli (?:bir )?isim|baskasinin|benim adim|tanimiyorum|tanimi[y]?o|baskasi|benim ismim/.test(now)
+    ) {
       const p = passage(rows, "locate", words);
       if (p) evidence.push({ id: p.id, quote: p.quote });
       if (referenceOnly)
@@ -702,7 +986,13 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
           "Kontrol ettiğiniz için teşekkürler. Bu durumda kargo firmasının teslimat kaydını incelemek gerekiyor.",
         );
       else lines.push("Sonraki adım, paketin kime ve nereye bırakıldığını kargo firmasından doğrulamak.");
-      if (!referenceOnly && !linked && !ids.length) askOrder();
+      if (!referenceOnly && !linked && !ids.length) {
+        if (privateChat)
+          lines.push(
+            "Gönderinin takip ekranında teslim alan bilgisinin göründüğü kısmı saklayın. İnceleme için sipariş numaranız yeterli, buraya açık adres yazmayın.",
+          );
+        else askOrder();
+      }
       return answer(
         "Müşteri çevresini kontrol etmesine rağmen pakete ulaşamadı.",
         "Teslimat kaydı incelemesi için kargo firmasıyla görüşün.",
@@ -710,14 +1000,15 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
         !p,
       );
     }
-    if (!concise) lines.push("Paketin elinize ulaşmamasına üzüldüm.");
+    if (!concise) lines.push("Paketin nereye bırakıldığını anlamak için iki yere bakabiliriz.");
     if (!/bulamadim|sordum|baktim/.test(now)) add("missing");
-    const found = add("locate");
+    const found = !!evidence.length;
     if (!found) askOrder();
+    else lines.push("Kayıtta sizin adınız mı yazıyor, yoksa farklı bir isim mi var?");
     return answer(
       "Teslimat kaydıyla müşterinin beyanı uyuşmuyor.",
       "Kargo firmasından teslimat kaydını ve teslim alan kişiyi teyit edin.",
-      true,
+      !found,
       !found,
     );
   }
@@ -751,12 +1042,13 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
   }
   if (intent === cancel && !declinesCancel.test(now)) {
     if (
+      onTheWay ||
       ifSent.test(now) ||
       /\b(kargoya verildi|yola cikti|kargoda|dagitimda|kargoya verilmis|kargoya cikti)\b/.test(now)
     ) {
       lines.push("Kargoya verilen bir sipariş için iptal garantisi veremiyorum.");
       add("returns");
-      if (!ids.length && !linked) askOrder();
+      if (!ifSent.test(now) && !ids.length && !linked) askOrder();
       return answer(
         "Müşteri paket yola çıktıysa seçeneklerini soruyor.",
         "Kargonun güncel durumunu teyit edin ve gerekiyorsa iade adımlarını paylaşın.",
@@ -787,7 +1079,9 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       if (!evidence.length) lines.push("İptal için önce siparişin sevkiyat durumunu doğrulamak gerekiyor.");
       if (shortTime) lines.push("İptal onayı için kesin bir süre veremiyorum.");
       if (!linked || mismatch) askOrder();
+      if (preparing && !linked) lines.push("Kargoya çıkmasını beklemeden talebinizi iletin.");
       else if (
+        linked &&
         !referenceOnly &&
         !/\b(iptal (?:edin|etmek istiyorum|eder misiniz)|iptalini istiyorum)/.test(now)
       )
@@ -801,7 +1095,10 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       shipped
         ? "Taşıyıcı durumunu kontrol edin ve iade seçeneklerini açıklayın."
         : "Sevkiyatı doğrulayın. İptal için müşterinin talebini ve ekip onayını kontrol edin.",
-      true,
+      late ||
+        !!linked ||
+        referenceOnly ||
+        /iptal (?:edin|etmek isti|eder|et\b)|iptalini isti|iptal tale[bp]i/.test(now),
       !evidence.length,
     );
   }
@@ -850,7 +1147,7 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       (shortTime && intent === returns);
     const asksCode = /\b(?:kod|barkod)/.test(q);
     const asksSteps =
-      /\b(nasil|nereden|baslat|yapmak|gonder|hangi adim)/.test(q) ||
+      /\b(nasil|nereden|baslat|yapmak|ne yap|gonder|hangi adim|iade(?:sini|yi)? istiyorum)/.test(q) ||
       (/\biade etmek/.test(q) && !waiting.test(q));
     const procedure = asksSteps && /\b(iade\w* (?:nasil|yap|baslat|etmek)|nasil iade|iade adim)/.test(q);
     const wantsMoney = intent === refund || both || money.test(q);
@@ -859,18 +1156,53 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       if (!shortTime && !asksCode && asksSteps) add("steps");
       if (
         !shortTime &&
-        ((asksCode && !/\b(gorunm|bulam|yok|gelm)/.test(now)) ||
+        ((asksCode && !/\b(gorunm|bulam|yok|gelm|alama|almadi|olusturama|cikmadi|ulasmadi)/.test(now)) ||
           (asksSteps && !wantsMoney && !concise && !asksCode))
       )
         add("code");
-      if (asksCode && /\b(gorunm|bulam|yok|gelm)/.test(now)) add("codeMissing");
+      if (asksCode && /\b(gorunm|bulam|yok|gelm|alama|almadi|olusturama|cikmadi|ulasmadi)/.test(now)) {
+        if (!retry) add("steps");
+        add("codeMissing");
+        if (!retry && !/talep.*olu[sş]turdu/.test(now))
+          lines.push("Sipariş detayında iade talebi görünüyor mu?");
+      }
     }
     const refundFact = wantsMoney && add("refund");
     if (wantsMoney && !refundFact) lines.push("Tutarın hesabınıza ne zaman yansıyacağını doğrulayamıyorum.");
     const investigate =
       late ||
-      /\b(yatmadi|yatmiyor|onaylandi mi|gelmedi|hesabima gecmedi|bulamiyorum|sure doldu|gecmesine)/.test(now);
-    if (investigate) askOrder();
+      /\b(yatmadi|yatmiyor|onaylandi mi|gelmedi|almadim|alamadim|hesabima gecmedi|bulamiyorum|sure doldu|gecmesine)/.test(
+        now,
+      );
+    const approval =
+      /\bonaylan(?:di|mis|ali)\b/.test(q) && !/onaylanmadi|onaylandi mi|onaylanmis mi/.test(now);
+    const since = now.match(/\b(\d{1,3}) is gun/);
+    const maxDays = evidence
+      .find((e) => /onaylanan iadelerin/i.test(fold(e.quote)))
+      ?.quote.match(/\d+[–-](\d+) iş gün/);
+    const overdue = !!since && !!maxDays && Number(since[1]) > Number(maxDays[1]) && approval;
+    if (overdue)
+      lines.push(
+        "Onayın üzerinden " +
+          since[1] +
+          " iş günü geçtiyse beklenen süre aşılmış. İade onayını ve ödeme hareketini karşılaştırmak gerekiyor. Kart bilgilerinizi paylaşmayın.",
+      );
+    else if (approval && since && maxDays)
+      lines.push(
+        Number(since[1]) === Number(maxDays[1])
+          ? "Bugün bu sürenin son günü. Yarın hâlâ görünmüyorsa iade kaydını kontrol etmek gerekir."
+          : "Söylediğiniz süre henüz bu aralıkta. Onay tarihinden itibaren " +
+              maxDays[1] +
+              " iş günü geçmesine rağmen tutar yansımazsa ödeme kaydı kontrol edilmeli.",
+      );
+    else if (wantsMoney && approval && !since) lines.push("Onaydan bu yana kaç iş günü geçti?");
+    else if (wantsMoney && /onaylanmadi|sadece gonderdim|yalnizca gonderdim/.test(now))
+      lines.push(
+        "Geri ödeme süresi ürünü kargoya verdiğiniz gün başlamıyor. Önce talebin onaylanması gerekiyor.",
+      );
+    if (investigate && wantsMoney && !approval && !/onaylan|sadece gonderdim|yalnizca gonderdim/.test(now))
+      lines.push("İade talebiniz onaylandı mı, yoksa yalnızca ürünü geri mi gönderdiniz?");
+    else if (investigate && !asksCode && (!wantsMoney || overdue)) askOrder();
     const missingFact = !evidence.length || (wantsMoney && !refundFact) || (both && evidence.length < 2);
     return answer(
       both
@@ -885,21 +1217,26 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
         : wantsMoney
           ? "İade başvurusu ile ödeme onayı tarihini ayırın."
           : "Teslim tarihini ve ürünün iade koşullarını doğrulayın.",
-      investigate ||
-        /\b(iade (?:etmek|yapmak) istiyorum|talep ac|iade baslat|iade edin|gorunmuyor)/.test(now),
+      overdue ||
+        (retry && asksCode) ||
+        /\b(talep ac|iademi baslat|iade edin|iade yapin|geri odeme yapin)/.test(now),
       missingFact,
     );
   }
   if (intent === address) {
     showOrder();
-    if (!shipped) add("address");
-    if (!linked || shipped) add("addressSent");
-    askOrder();
+    if (!shipped && !onTheWay) add("address");
+    if ((!linked && !preparing) || shipped) add("addressSent");
+    if (!onTheWay && !shipped) askOrder();
     if (!linked && !concise) lines.push("Tam adresinizi buraya yazmanıza gerek yok.");
     return answer(
       "Teslimat adresinde değişiklik isteniyor.",
       "Sevkiyat aşamasını doğrulayın. Adres değiştirmeden önce yetki kontrolü yapın.",
-      true,
+      !onTheWay &&
+        !shipped &&
+        (!!linked ||
+          preparing ||
+          /adres\w* (?:degistir[in]*\b|yanlis|hatali|duzelt)|degistirmek istiyorum/.test(now)),
       !evidence.length,
     );
   }
@@ -907,15 +1244,25 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     if (referenceOnly && !linked) {
       lines.push("Numara için teşekkürler.");
       askOrder();
-      if (!mismatch) lines.push("Canlı kargo hareketlerini bu bilgilerle göremiyorum.");
+      if (!mismatch) {
+        lines.push("Bu ekrandan canlı takip kaydına erişemiyorum.");
+        add("tracking");
+        lines.push("Takipte gördüğünüz son hareketi yazarsanız ne anlama geldiğine bakalım.");
+      }
       return answer(
         "Sipariş numarası iletildi. Takip durumu henüz doğrulanmadı.",
         "Siparişi ve taşıyıcının son kaydını kontrol edin.",
-        true,
+        !!mismatch || late,
         true,
       );
     }
-    if (/\b(kayip|kaybol|goremiyor|gorunmuyor)/.test(q) && !tracking.test(q)) {
+    if (lostParcel && !stated && !linked && !retry && !referenceOnly) {
+      if (/kaybol|galiba|sanirim/.test(now)) lines.push("Paketin kaybolduğunu doğrulayamıyorum.");
+      else add("tracking");
+      lines.push("Takipte “Teslim edildi” mi yazıyor, yoksa paket bir süredir aynı yerde mi bekliyor?");
+      return answer("Müşteri paketini bulamıyor.", "Önce son kargo hareketini netleştirin.");
+    }
+    if (/\b(kayip|kaybol|goremiyor|gorunmuyor)/.test(q) && !tracking.test(q) && !stated) {
       showOrder();
       if (!referenceOnly && /\b(kayip|kaybol)/.test(now))
         lines.push(
@@ -928,6 +1275,74 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
         "Kargo firmasının son hareket kaydını ve teslimat durumunu doğrulayın.",
         true,
         true,
+      );
+    }
+    const exactArrival =
+      /\b(kacta|saat kac|yetisir|kesin gelir)|\b(bugun|yarin|bu aksam|aksama|bu hafta).{0,20}(?:gelir|gelicek|gelecek|ulasir|teslim edili|teslim olur|elimde olur|elime gec|alabilir)|(?:gelir mi|gelir|ulasir mi|elime gecer mi) (?:bugun|yarin)/.test(
+        now,
+      );
+    if (!linked && !price.test(now) && /dagitim|kuryede/.test(stated || "")) {
+      lines.push(
+        exactArrival
+          ? /bugun|bu aksam/.test(now)
+            ? "Dağıtıma çıktıysa bugün gelebilir, ancak kesin saat ya da gün söyleyemem."
+            : "Dağıtıma çıktıysa son aşamada. Yine de kesin teslim zamanı veremiyorum."
+          : "Dağıtıma çıktıysa paketiniz son teslimat aşamasında.",
+      );
+      if (!exactArrival || !prior.length)
+        lines.push("En güncel bilgiyi kargo firmasının takip ekranında görebilirsiniz.");
+      if (/baglanti|link|nereden/.test(now)) add("tracking");
+      return answer(
+        "Müşteri gönderinin dağıtımda olduğunu belirtiyor.",
+        "Tahmini gün ile kesin teslimatı ayırın.",
+      );
+    }
+    if (!linked && stated === "teslim edildi" && !price.test(now)) {
+      lines.push("Takipte teslim edildi yazıyor. Paketi siz mi aldınız, yoksa henüz bulamadınız mı?");
+      return answer(
+        "Müşteri teslimat kaydını bildirdi.",
+        "Önce paketin müşteriye ulaşıp ulaşmadığını kontrol edin.",
+      );
+    }
+    if (
+      !linked &&
+      (preparing ||
+        onTheWay ||
+        /^(?:henuz |hayir |evet |daha )?(?:verildi|verilmedi|yola cikti|cikmadi)\b/.test(now)) &&
+      !price.test(now)
+    ) {
+      const started = onTheWay || /^(?:evet )?verildi\b/.test(now);
+      const rule = passage(rows, started ? "arrival" : "dispatch", words);
+      const limit = rule?.quote.match(/\d+[–-](\d+) iş gün/);
+      const elapsed = [...q.matchAll(/\b(\d{1,3}) is gun/g)].at(-1);
+      const overdue =
+        limit && elapsed ? Number(elapsed[1]) > Number(limit[1]) : /haftadir|bir hafta|iki hafta/.test(q);
+      if (started) {
+        if (exactArrival) lines.push("Kesin teslim gününü buradan göremiyorum.");
+        add("arrival");
+        if (tracking.test(now)) add("tracking");
+      } else {
+        if (!elapsed) lines.push("Hazırlık aşamasında takip bağlantısının gelmemesi normal.");
+        add("dispatch");
+        if (!overdue && tracking.test(now)) add("tracking");
+      }
+      if (overdue)
+        lines.push(
+          (elapsed && limit ? "Verdiğiniz süre bu aralığı aşıyor. " : "") +
+            "Sipariş numaranız ve son hareket tarihiyle gönderinin nerede beklediğini kontrol etmek gerekiyor.",
+        );
+      else if (limit && elapsed) lines.push("Söylediğiniz süreye göre henüz gecikme görünmüyor.");
+      else if (limit && /\d+ gun/.test(now))
+        lines.push("Süreyi hesaplarken hafta sonlarını ve resmî tatilleri saymayın.");
+      else if (!/\d+ (?:is )?gun/.test(now))
+        lines.push(
+          started ? "Son hareketten bu yana kaç iş günü geçti?" : "Siparişi vereli kaç iş günü oldu?",
+        );
+      return answer(
+        started ? "Müşteri siparişinin yola çıktığını belirtiyor." : "Müşteri hazırlık aşamasında bekliyor.",
+        "Son hareket tarihini ve kargo süresini karşılaştırın.",
+        overdue,
+        !evidence.length,
       );
     }
     const cost = intent === postage || price.test(q);
@@ -950,22 +1365,47 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       return answer(
         "Kargo firmasının adı soruluyor.",
         "Gönderi kaydındaki taşıyıcıyı teyit edin.",
-        !carrier,
-        !carrier,
+        false,
+        false,
       );
+    }
+    if (late && /^(?:peki )?(?:simdi )?(?:ne yap|nasil|nereden|sonra)/.test(now)) {
+      add("tracking");
+      lines.push(
+        "E-postada mağaza adıyla arama yapın. Bağlantı varsa son hareketin tarihine, yoksa sipariş detayındaki duruma bakın. Orada ne yazıyor?",
+      );
+      return answer(
+        "Müşteri gecikme durumunda ne yapacağını soruyor.",
+        "Önce gönderinin aşamasını netleştirin.",
+      );
+    }
+    if (exactArrival && !cost) {
+      lines.push("Kesin teslim gününü veya saatini buradan göremiyorum.");
+      add("arrival");
+      add("tracking");
+      if (!stated && !linked) lines.push("Takip ekranında son olarak ne yazıyor?");
+      return answer("Teslimat için net bir gün veya saat soruluyor.", "Kesin teslim tarihi vermeyin.");
     }
     const trace = tracking.test(q);
     const asksTime =
       shortTime || (waiting.test(q) && (!cost || /ne zaman|kac gun|kac saat|surer|suresi/.test(q)));
-    const absentLink = trace && /\b(numara|link|kod|baglanti)/.test(q) && late;
+    const absentLink =
+      trace && /\b(numara|link|kod|baglanti)/.test(q) && (late || /yok|gorem|bulam/.test(now));
     const personal =
       referenceOnly ||
+      absentLink ||
+      /\b(kargoya verildi mi|yola cikti mi|teslim edildi mi)/.test(now) ||
       late ||
       (intent === status && !asksTime) ||
       /\b(nerede\b|nerde\b|numaram|paketim|takip kodum|takip numaram|kargom ne zaman|siparisim ne zaman|takip edem)/.test(
         q,
       );
-    if (!concise && late && !absentLink) lines.push("Siparişinizin gecikmesine üzüldüm.");
+    if (!concise && late && !absentLink)
+      lines.push(
+        /(?:bir|1) haftadir/.test(now)
+          ? "Bir hafta beklemek uzun, gönderinin hangi aşamada olduğuna bakalım."
+          : "Kargonuzdan haber alamamak can sıkıcı.",
+      );
     if (personal) showOrder();
     if (
       cost &&
@@ -975,7 +1415,11 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     )
       lines.push("Bu sınırın altındaki kargo bedelini ödeme ekranından kontrol edebilirsiniz.");
     if (/\btaksit/.test(q)) add("installment");
-    if (trace && !shortTime) add("tracking");
+    if ((trace && !shortTime) || /kargoya verildi mi|yola cikti mi/.test(now)) add("tracking");
+    if (absentLink && !retry)
+      lines.push(
+        "Gereksiz posta klasörünüze de bakın. Henüz kargoya verilmediyse bağlantı oluşmamış olabilir.",
+      );
     if (asksTime || (late && !trace) || (!personal && !trace && !cost)) {
       const dispatchQuestion = /\b(kargoya|gonderilir|yola cik|sevk)/.test(now);
       if (!shipped && !/kargoya verildikten/.test(q)) add("dispatch");
@@ -997,17 +1441,36 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       personal
         ? "Siparişi eşleştirip son kargo hareketini kontrol edin."
         : "Genel süreleri paylaşın ve kesin teslim tarihi vermeyin.",
-      personal && (!linked || late),
+      personal && (retry || /kayip|aydir/.test(now) || (!!linked && late)),
       !evidence.length && !linked,
     );
   }
   if (intent === invoice) {
     const company = /\b(kurumsal|vergi|sirket|firma|ticari)/.test(q);
     const notFound = late || /\b(yok|bulam|tekrar|yeniden|dusmedi|gorem|gelm)/.test(now);
+    const previous = prior.at(-1);
+    if (!company && notFound && (/\biade/.test(now) || (previous && rank(previous, predict) === returns))) {
+      const rule = passage(rows, "returns", words);
+      if (rule && /faturasi ve orijinal ambalajiyla/.test(rule.body))
+        tip("returns", "İade için faturayı ve orijinal ambalajı hazırlamanız gerekiyor.");
+      add("invoice");
+      lines.push("Gelen kutusunda ve gereksiz postada “fatura” diye aratır mısınız?");
+      return answer(
+        "Müşteri iade için faturasını bulamıyor.",
+        "Faturaya erişemezse gönderim kaydını kontrol edin.",
+        false,
+        !evidence.length,
+      );
+    }
     const found = add(company ? "corporate" : "invoice");
     if (!company && notFound) {
-      lines.push("Gereksiz posta klasörünü de kontrol eder misiniz?");
-      askOrder();
+      if (!retry && !preparing)
+        lines.push("Posta kutusunda “fatura” diye aratıp gereksiz posta klasörüne de bakar mısınız?");
+      else if (!preparing)
+        lines.push(
+          "Orada da yoksa faturanın hangi adrese gönderildiği kontrol edilmeli. Buraya e-posta adresinizi yazmanıza gerek yok.",
+        );
+      if (!shipped && !onTheWay) askOrder();
     }
     if (/\b(kargo|teslimat).{0,30}(?:kac gun|ne zaman)/.test(q)) add("dispatch");
     return answer(
@@ -1019,7 +1482,7 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       notFound
         ? "Faturanın oluşturulduğunu ve kayıtlı adrese iletildiğini doğrulayın."
         : "Fatura bilgilerinin siparişe uygunluğunu kontrol edin.",
-      notFound,
+      notFound && retry,
       !found,
     );
   }
@@ -1028,7 +1491,25 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       q,
     );
     const installment = /\btaksit/.test(q);
-    const found = add(failed ? "failed" : installment ? "installment" : "payment");
+    const enabled = /\bacik\b/.test(q) || retry;
+    const persistent = /\b(?:devam ediyor|yine|tekrar denedim|hala ayni|hala reddediliyor)/.test(now);
+    if (failed && persistent) {
+      lines.push(
+        "Aynı hatayı tekrar alıyorsanız yeni bir çekim olmaması için tekrar denemeyin. Ödeme ekranında yazan hata ve işlem saatiyle kontrol isteyebilirsiniz. Kart bilgilerinizi paylaşmayın.",
+      );
+      return answer(
+        "Müşteri ilk kontrolden sonra da ödeme yapamıyor.",
+        "İşlem saatini ve banka yanıtını inceleyin.",
+        true,
+      );
+    }
+    const found =
+      failed && enabled
+        ? tip(
+            "failed",
+            "Kartınız internet alışverişine açıksa önce banka uygulamanızda bu sipariş için bir çekim veya bekleyen işlem görünüyor mu diye bakın. Bir kayıt varsa tekrar ödeme yapmayın.",
+          )
+        : add(failed ? "failed" : installment ? "installment" : "payment");
     if (failed) {
       if (installment) add("installment");
       if (!concise)
@@ -1057,7 +1538,7 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
       failed
         ? "Ödeme kaydını kontrol edin. Kart bilgisi ya da doğrulama kodu istemeyin."
         : "İlgili ödeme koşullarını doğrulayın.",
-      failed,
+      false,
       !found,
     );
   }
@@ -1077,14 +1558,21 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     );
   }
   if (intent === account) {
-    const link = /\b(gelmedi|dusmedi|ulasmadi|baglanti|e posta|mail|spam)/.test(now);
-    const known = add(link ? "linkMissing" : "reset");
-    if (!link && !concise) add("linkMissing");
+    const link = /\b(gelm|dusmedi|ulasmadi|baglanti|e posta|mail|spam|link)/.test(now);
+    const triedSpam =
+      /gereksiz|spam|orada da yok/.test(now) && /yok|baktim|aradim|bulamadim|kontrol ettim/.test(now);
+    const expired = /(?:baglanti|link).*?(?:calism|acilm|acam|gecersiz|suresi|doldu)/.test(now);
+    const known = triedSpam || expired ? add("reset") : add(link ? "linkMissing" : "reset");
+    if (triedSpam || expired)
+      lines.push(
+        "Kayıt olurken kullandığınız adresi kontrol edip yeni bir bağlantı isteyin. Birkaç e-posta geldiyse yalnızca en sonuncuyu açın.",
+      );
+    else if (!link && !concise) lines.push("E-posta gelmezse gereksiz posta klasörünü de kontrol edin.");
     lines.push("Şifrenizi veya doğrulama kodunuzu paylaşmayın.");
     return answer(
       "Müşteri hesabına erişmekte zorlanıyor.",
       "Güvenli parola yenileme adımını önerin. Erişim sorunu sürerse yetkili ekibe iletin.",
-      link || !known,
+      !known || (retry && /tekrar|yeniden|yine/.test(now)),
       !known,
     );
   }
@@ -1102,7 +1590,7 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     return answer(
       "Stok veya yeniden satış tarihi soruluyor.",
       "Ürün varyantını öğrenip güncel stoğu satış ekibiyle kontrol edin.",
-      true,
+      false,
       true,
     );
   }
@@ -1116,7 +1604,7 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     return answer(
       "Müşteri ürün değişimiyle ilgileniyor.",
       "Ürünü ve istenen varyantı doğrulayın. İade ve değişim koşullarını ayrı değerlendirin.",
-      true,
+      !!linked || /degis[iş]m (?:yapin|baslat|istiyorum)|degistirin/.test(now),
       !found,
     );
   }
@@ -1129,7 +1617,7 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     return answer(
       "Hediye kartı hakkında destek isteniyor.",
       "Hediye kartı koşullarını satış ekibine sorun.",
-      !found,
+      false,
       !found,
     );
   }
@@ -1154,11 +1642,13 @@ export function plan(s: State, t: Ticket, agent: Agent, predict: Predict): NonNu
     );
   return simple(
     frustrated
-      ? "Yaşadığınız sorunu anlamak istiyorum. Hangi adımda ne olduğunu kısaca anlatabilir misiniz?"
-      : "Hangi konuda yardımcı olabilirim? Bir siparişle ilgiliyse yaşadığınız durumu kısaca yazmanız yeterli.",
+      ? "Can sıkıcı bir durum olmuş. Nerede takıldınız? Ödeme sırasında mı, yoksa siparişi verdikten sonra mı?"
+      : prior.length
+        ? "Biraz daha açar mısınız? Ekranda gördüğünüz son mesajı kişisel bilgi eklemeden yazabilirsiniz."
+        : "Neye bakalım? Kargo, iade ya da ödeme konusunda aklınıza takılanı yazabilirsiniz.",
     "Talebi yanıtlamak için yeterli bilgi yok.",
     "Konu netleşene kadar işlem yapmayın. Gerekirse ilgili ekipten bilgi alın.",
-    true,
+    false,
     unknown,
   );
 }

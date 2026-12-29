@@ -34,6 +34,7 @@ export type Message = {
   body: string;
   at: string;
   author?: string;
+  automated?: boolean;
 };
 export type Ticket = {
   id: string;
@@ -47,8 +48,10 @@ export type Ticket = {
   assignee: string;
   unread: boolean;
   messages: Message[];
+  assistance?: "automatic" | "requested" | "human";
   order?: { id: string; product: string; status: string; amount: string };
   ai?: {
+    sent?: boolean;
     intent: string;
     sentiment: "Olumlu" | "Nötr" | "Olumsuz";
     draft: string;

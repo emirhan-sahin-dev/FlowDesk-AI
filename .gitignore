@@ -23,3 +23,7 @@ web/demo/
 web/next-env.d.ts
 *.bundle
 .cache/
+
+.netlify/
+hosting/public/
+hosting/netlify/functions/policies.json
